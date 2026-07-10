@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en" style=""><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NEURAL_OS // CAREER_TRAJECTORY</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;family=Manrope:wght@400;600;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary": "#00363a",
+                        "on-tertiary-fixed": "#131151",
+                        "on-surface-variant": "#b9cacb",
+                        "inverse-on-surface": "#302f3b",
+                        "surface-dim": "#12121d",
+                        "surface-container": "#1f1f29",
+                        "on-secondary-fixed": "#380038",
+                        "tertiary": "#f8f4ff",
+                        "surface-container-low": "#1b1b25",
+                        "surface-tint": "#00dbe9",
+                        "secondary": "#ffabf3",
+                        "on-background": "#e4e1f0",
+                        "surface-container-lowest": "#0d0d17",
+                        "surface-container-highest": "#34343f",
+                        "primary-container": "#00f0ff",
+                        "on-secondary-fixed-variant": "#810081",
+                        "primary": "#dbfcff",
+                        "error": "#ffb4ab",
+                        "outline": "#849495",
+                        "background": "#12121d",
+                        "primary-fixed-dim": "#00dbe9",
+                        "tertiary-fixed-dim": "#c1c1ff",
+                        "on-tertiary-fixed-variant": "#3f407e",
+                        "on-error": "#690005",
+                        "surface-container-high": "#292934",
+                        "primary-fixed": "#7df4ff",
+                        "inverse-surface": "#e4e1f0",
+                        "on-secondary-container": "#500050",
+                        "surface-bright": "#393844",
+                        "surface": "#12121d",
+                        "secondary-container": "#fe00fe",
+                        "on-error-container": "#ffdad6",
+                        "inverse-primary": "#006970",
+                        "on-tertiary-container": "#585898",
+                        "error-container": "#93000a",
+                        "surface-variant": "#34343f",
+                        "on-tertiary": "#292966",
+                        "on-primary-fixed": "#002022",
+                        "on-surface": "#e4e1f0",
+                        "on-secondary": "#5b005b",
+                        "tertiary-fixed": "#e2dfff",
+                        "secondary-fixed": "#ffd7f5",
+                        "on-primary-container": "#006970",
+                        "secondary-fixed-dim": "#ffabf3",
+                        "outline-variant": "#3b494b",
+                        "on-primary-fixed-variant": "#004f54",
+                        "tertiary-container": "#d7d6ff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-desktop": "64px",
+                        "xl": "80px",
+                        "gutter": "24px",
+                        "base": "8px",
+                        "xs": "4px",
+                        "sm": "12px",
+                        "md": "24px",
+                        "lg": "48px",
+                        "margin-mobile": "16px"
+                    },
+                    "fontFamily": {
+                        "mono-label": ["JetBrains Mono"],
+                        "mono-code": ["JetBrains Mono"],
+                        "body-base": ["Manrope"],
+                        "headline-md": ["Manrope"],
+                        "display-lg-mobile": ["Manrope"],
+                        "display-lg": ["Manrope"],
+                        "body-sm": ["Manrope"]
+                    },
+                    "fontSize": {
+                        "mono-label": ["12px", { "lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "500" }],
+                        "mono-code": ["14px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "body-base": ["16px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                        "display-lg-mobile": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+                        "display-lg": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+                        "body-sm": ["14px", { "lineHeight": "1.6", "fontWeight": "400" }]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            background-color: #0A0A14;
+            color: #e4e1f0;
+            overflow-x: hidden;
+        }
+
+        .glass-pane {
+            background: rgba(18, 18, 29, 0.6);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(0, 219, 233, 0.1);
+            position: relative;
+        }
+
+        .glass-pane::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(0, 219, 233, 0.3), transparent 40%, rgba(254, 0, 254, 0.1));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+        }
+
+        .neural-path-v {
+            position: absolute;
+            left: 20px;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: linear-gradient(to bottom, transparent, #00dbe9 20%, #00dbe9 80%, transparent);
+            box-shadow: 0 0 10px rgba(0, 219, 233, 0.5);
+        }
+
+        .node-pulse {
+            width: 8px;
+            height: 8px;
+            background: #00dbe9;
+            border-radius: 50%;
+            position: absolute;
+            left: 17px;
+            top: 24px;
+            box-shadow: 0 0 15px #00dbe9;
+            animation: pulse-glow 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { transform: scale(1); opacity: 1; filter: brightness(1); }
+            50% { transform: scale(1.5); opacity: 0.6; filter: brightness(1.5); }
+        }
+
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 219, 233, 0.1);
+            position: absolute;
+            top: 0;
+            left: 0;
+            animation: scan 8s linear infinite;
+            z-index: 10;
+        }
+
+        @keyframes scan {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100vh); }
+        }
+
+        .glow-hover:hover {
+            box-shadow: 0 0 30px rgba(0, 219, 233, 0.15);
+            border-color: rgba(0, 219, 233, 0.4);
+            transition: all 0.3s ease;
+        }
+    </style>
+<script>
+    class ThreeJSScene extends HTMLElement {
+        connectedCallback() {
+            const src = this.getAttribute('src');
+            if (!src) return;
+            const container = this;
+            try {
+                const animateFunc = new Function('container', 'THREE', src);
+                animateFunc(container, THREE);
+            } catch (e) {
+                console.error("Failed to execute threejs-scene animation:", e);
+            }
+        }
+    }
+    customElements.define('threejs-scene', ThreeJSScene);
+</script>
+</head>
+<body class="font-body-base">
+<div class="scanline pointer-events-none"></div>
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-mobile md:px-margin-desktop h-20 bg-surface/80 backdrop-blur-xl border-b border-outline-variant/30 shadow-[0_0_20px_rgba(0,219,233,0.1)]">
+<div class="flex items-center gap-base">
+<span class="font-display-lg text-display-lg-mobile md:text-display-lg text-surface-tint tracking-tighter">HamsDev</span>
+</div>
+<nav class="hidden md:flex items-center gap-lg"><a class="font-mono-label text-mono-label uppercase tracking-widest text-on-surface-variant font-medium hover:text-primary-container transition-colors duration-300" href="#">STACK</a><a class="font-mono-label text-mono-label uppercase tracking-widest text-on-surface-variant font-medium hover:text-primary-container transition-colors duration-300" href="#">REPORT</a><a class="font-mono-label text-mono-label uppercase tracking-widest text-primary font-bold border-b-2 border-surface-tint pb-1" href="#">EXECUTION_LOGS</a></nav>
+<div class="flex items-center gap-md"><div class="hidden sm:flex gap-sm"><button class="text-on-surface-variant hover:text-primary transition-all active:scale-95"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">settings</span></button></div><button class="bg-gradient-to-r from-surface-tint to-secondary px-md py-xs rounded-lg font-bold text-on-primary text-mono-label hover:brightness-110 active:scale-95 transition-all">CONNECT_KERNEL</button></div>
+</header>
+<main class="pt-32 pb-xl px-margin-mobile md:px-margin-desktop min-h-screen relative py-xl">
+<!-- Hero Section Header -->
+<div class="mb-lg flex flex-col md:flex-row md:items-end justify-between gap-md border-l-4 border-surface-tint pl-md">
+<div>
+<h1 class="font-display-lg text-display-lg-mobile md:text-display-lg text-on-background uppercase">Work_Experience_Log</h1>
+<p class="font-mono-code text-mono-code text-outline max-w-2xl mt-sm">A structured chronological feed of high-fidelity professional milestones, system impact metrics, and technical stack convergence.</p>
+</div>
+<div class="glass-pane px-md py-sm rounded-xl flex items-center gap-sm">
+<span class="flex h-3 w-3 relative">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-surface-tint opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-surface-tint"></span>
+</span>
+<span class="font-mono-label text-mono-label text-surface-tint uppercase">Current_Status: Available_for_Compute</span>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Left Side: Work Experience Feed -->
+<div class="lg:col-span-8 relative pl-base">
+<div class="neural-path-v"></div>
+<div class="relative space-y-xl">
+<!-- Role 1 -->
+<div class="relative pl-lg">
+<div class="node-pulse"></div>
+<div class="glass-pane rounded-xl p-md glow-hover">
+<div class="flex flex-wrap justify-between items-start gap-sm mb-sm">
+<div class="flex items-center gap-sm">
+<span class="font-mono-code text-mono-code text-surface-tint">[CURRENT]</span>
+<div>
+<h3 class="font-headline-md text-headline-md text-primary">Senior Systems Architect</h3>
+<p class="font-mono-label text-mono-label text-on-surface-variant opacity-80">Quantum Stream Tech</p>
+</div>
+</div>
+<span class="font-mono-label text-mono-label text-outline-variant">JAN 2022 — PRESENT</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-md mt-md">
+<div>
+<h4 class="font-mono-label text-[11px] text-surface-tint uppercase mb-sm tracking-widest border-b border-surface-tint/20 pb-1">Core_Objectives</h4>
+<ul class="space-y-xs">
+<li class="flex gap-sm items-start font-body-sm text-on-surface-variant">
+<span class="text-surface-tint mt-1 text-[10px]">▶</span>
+<span class="">Lead architectural overhaul of the core neural processing engine to support multi-modal data streams.</span>
+</li>
+<li class="flex gap-sm items-start font-body-sm text-on-surface-variant">
+<span class="text-surface-tint mt-1 text-[10px]">▶</span>
+<span class="">Implement automated failover protocols for edge computing clusters across global regions.</span>
+</li>
+<li class="flex gap-sm items-start font-body-sm text-on-surface-variant">
+<span class="text-surface-tint mt-1 text-[10px]">▶</span>
+<span class="">Mentor a cross-functional squad of 12 engineers on distributed systems and Rust-based kernel optimization.</span>
+</li>
+</ul>
+</div>
+<div class="flex flex-col gap-md">
+<div>
+<h4 class="font-mono-label text-[11px] text-surface-tint uppercase mb-sm tracking-widest border-b border-surface-tint/20 pb-1">Technical_Stack</h4>
+<div class="flex flex-wrap gap-xs">
+<span class="px-xs py-1 rounded bg-surface-tint/10 text-surface-tint font-mono-label text-[10px] border border-surface-tint/20">RUST</span>
+<span class="px-xs py-1 rounded bg-surface-tint/10 text-surface-tint font-mono-label text-[10px] border border-surface-tint/20">KUBERNETES</span>
+<span class="px-xs py-1 rounded bg-surface-tint/10 text-surface-tint font-mono-label text-[10px] border border-surface-tint/20">WEBGPU</span>
+<span class="px-xs py-1 rounded bg-surface-tint/10 text-surface-tint font-mono-label text-[10px] border border-surface-tint/20">GRPC</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest/80 p-sm rounded border border-outline-variant/20">
+<h4 class="font-mono-label text-[10px] text-primary uppercase mb-xs opacity-70">System_Impact</h4>
+<code class="font-mono-code text-mono-code text-on-surface-variant block leading-relaxed">
+                                            - Latency reduction: 450ms → 12ms<br/>
+                                            - Throughput increase: 4.2 TB/s peak<br/>
+                                            - OpEx reduction: 22% via autoscaling
+                                        </code>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Role 2 -->
+<div class="relative pl-lg">
+<div class="node-pulse" style="animation-delay: 0.5s"></div>
+<div class="glass-pane rounded-xl p-md glow-hover">
+<div class="flex flex-wrap justify-between items-start gap-sm mb-sm">
+<div class="flex items-center gap-sm">
+<span class="font-mono-code text-mono-code text-surface-tint">[ARCHIVED]</span>
+<div>
+<h3 class="font-headline-md text-headline-md text-primary">Senior Full-Stack Engineer</h3>
+<p class="font-mono-label text-mono-label text-on-surface-variant opacity-80">Nexus Intelligence</p>
+</div>
+</div>
+<span class="font-mono-label text-mono-label text-outline-variant">MAR 2019 — DEC 2021</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-md mt-md">
+<div>
+<h4 class="font-mono-label text-[11px] text-secondary uppercase mb-sm tracking-widest border-b border-secondary/20 pb-1">Core_Objectives</h4>
+<ul class="space-y-xs">
+<li class="flex gap-sm items-start font-body-sm text-on-surface-variant">
+<span class="text-secondary mt-1 text-[10px]">▶</span>
+<span class="">Developed the proprietary "Synapse" rendering dashboard for real-time AI model observability.</span>
+</li>
+<li class="flex gap-sm items-start font-body-sm text-on-surface-variant">
+<span class="text-secondary mt-1 text-[10px]">▶</span>
+<span class="">Integrated multi-modal LLM capabilities into legacy customer support pipelines.</span>
+</li>
+</ul>
+</div>
+<div class="flex flex-col gap-md">
+<div>
+<h4 class="font-mono-label text-[11px] text-secondary uppercase mb-sm tracking-widest border-b border-secondary/20 pb-1">Technical_Stack</h4>
+<div class="flex flex-wrap gap-xs">
+<span class="px-xs py-1 rounded bg-secondary/10 text-secondary font-mono-label text-[10px] border border-secondary/20">TYPESCRIPT</span>
+<span class="px-xs py-1 rounded bg-secondary/10 text-secondary font-mono-label text-[10px] border border-secondary/20">PYTHON</span>
+<span class="px-xs py-1 rounded bg-secondary/10 text-secondary font-mono-label text-[10px] border border-secondary/20">POSTGRES</span>
+<span class="px-xs py-1 rounded bg-secondary/10 text-secondary font-mono-label text-[10px] border border-secondary/20">PYTORCH</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest/80 p-sm rounded border border-outline-variant/20">
+<h4 class="font-mono-label text-[10px] text-secondary uppercase mb-xs opacity-70">System_Impact</h4>
+<code class="font-mono-code text-mono-code text-on-surface-variant block leading-relaxed">
+                                            - Scale: Supporting 10M+ DAU<br/>
+                                            - Convergence: 98.4% model accuracy<br/>
+                                            - User Retention: +15% QoQ
+                                        </code>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Role 3 -->
+<div class="relative pl-lg">
+<div class="node-pulse" style="animation-delay: 1s"></div>
+<div class="glass-pane rounded-xl p-md glow-hover">
+<div class="flex flex-wrap justify-between items-start gap-sm mb-sm">
+<div class="flex items-center gap-sm">
+<span class="font-mono-code text-mono-code text-surface-tint">[HISTORY]</span>
+<div>
+<h3 class="font-headline-md text-headline-md text-primary">Software Engineer II</h3>
+<p class="font-mono-label text-mono-label text-on-surface-variant opacity-80">ProtoCore Systems</p>
+</div>
+</div>
+<span class="font-mono-label text-mono-label text-outline-variant">JUNE 2016 — FEB 2019</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-md">Pioneered automated data ingestion pipelines and cloud-native microservices for large-scale enterprise analytics.</p>
+<div class="flex gap-xs">
+<span class="px-xs py-1 rounded bg-white/5 text-outline-variant font-mono-label text-[10px] border border-white/10">AWS</span>
+<span class="px-xs py-1 rounded bg-white/5 text-outline-variant font-mono-label text-[10px] border border-white/10">GO</span>
+<span class="px-xs py-1 rounded bg-white/5 text-outline-variant font-mono-label text-[10px] border border-white/10">DOCKER</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Side: Track Record & Professional Stats -->
+<div class="lg:col-span-4 space-y-xl">
+<!-- Profile Summary Card -->
+<div class="relative rounded-xl overflow-hidden glass-pane group min-h-[320px] flex flex-col">
+<div class="absolute inset-0 z-0">
+
+</div>
+<div class="absolute inset-0 bg-background/40 backdrop-blur-[2px] group-hover:backdrop-blur-none transition-all duration-700 pointer-events-none z-10"></div>
+<div class="relative z-20 p-md flex flex-col justify-between h-full flex-grow">
+<div>
+<span class="font-mono-label text-mono-label text-surface-tint uppercase bg-black/40 px-xs py-1 rounded">Architect Profile</span>
+<h2 class="font-headline-md text-headline-md text-white mt-sm drop-shadow-lg">SYNAPTIC_OVERVIEW</h2>
+</div>
+<div class="glass-pane p-sm rounded-lg border-white/20 mt-auto">
+<div class="flex justify-between items-center mb-xs">
+<span class="font-mono-label text-mono-label text-on-surface-variant">System Reliability</span>
+<span class="font-mono-code text-mono-code text-primary">99.999%</span>
+</div>
+<div class="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
+<div class="bg-secondary h-full w-[95%]"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Professional Vitals -->
+<div class="glass-pane rounded-xl p-md">
+<h3 class="font-mono-label text-mono-label text-outline uppercase mb-md">Professional_Vitals</h3>
+<div class="space-y-sm">
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-surface-tint text-sm">terminal</span>
+<span class="font-body-base text-body-base text-on-surface">Experience Age</span>
+</div>
+<span class="font-mono-code text-mono-code text-surface-tint">8.4 YEARS</span>
+</div>
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-surface-tint text-sm">hub</span>
+<span class="font-body-base text-body-base text-on-surface">Project Density</span>
+</div>
+<span class="font-mono-code text-mono-code text-surface-tint">HIGH</span>
+</div>
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-secondary text-sm">psychology</span>
+<span class="font-body-base text-body-base text-on-surface">Specialization</span>
+</div>
+<span class="font-mono-code text-mono-code text-secondary text-right">DISTRIBUTED_AI</span>
+</div>
+</div>
+</div>
+<!-- Recent Accomplishments / Artifacts -->
+<div class="glass-pane rounded-xl p-md">
+<h3 class="font-mono-label text-mono-label text-outline uppercase mb-md">Open_Source_Artifacts</h3>
+<div class="grid grid-cols-3 gap-xs">
+<div class="aspect-square bg-surface-container-highest rounded border border-outline-variant/30 relative group overflow-hidden">
+<img class="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity" data-alt="GitHub Contribution Heatmap showing heavy activity, neon green cells on black background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBwE287yf0vxv0e0oN3yy15wpx7e7N1Khls6wknH-eT_oqQMr4hYAs4QSTY6bdDQOwOnF9VKAA0UhNsN5M6JK4u5KR9HqFyCTPpFvg4rDXMJzTp5bwwURrX-3-IWcjXRw-fO5m27uvdGc6RkbhFCXAmmLlombxym457tCIbNeogrAFCVqO13bt9c9NLY4yffhsMboN4Fel9ZgbB4JaUO1URl72ZhxQgeiYFHJBTgZg5P2d7tgcmwTyE"/>
+</div>
+<div class="aspect-square bg-surface-container-highest rounded border border-outline-variant/30 relative group overflow-hidden">
+<img class="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity" data-alt="Technical architecture diagram of a neural network, cyan lines on dark background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCBsmiJEBuirSFbhHQw9h9zs6_R6adKzEcQ39tsSYZn1rtxW7miCQAjD5jXFNU5Z5903qDpKuBvsXiJn_tADpjLLvZOsXcVTNqAUqImXwakTc55EBYdpP3RZ4rjcJf4bADcJHH3XsBEor3V51FCaBCQExBEebc9sKQrI5mFVIDMPkxuvGMUXupqtLIBT3f--oHbEyS9JfOo_tXkzVSnGGhfdCgyi0uG6Z_s6qh4P-4GjZ14wJCbkpp3"/>
+</div>
+<div class="aspect-square bg-surface-container-highest rounded border border-outline-variant/30 relative group overflow-hidden">
+<img class="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity" data-alt="Abstract code blocks visualized as floating particles." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBXYF3EX0xi6zBgA2Ozu8tMFiRruexNJYwWqTQLbB6uKsFO_AiaDsDkROM_BFubmP3Bsc8AIHco7oEj7ctP1gRPzyJJOqk7oZMJ8SiuMRApGZgrimw2JwTNCK-qyX_VgXUjy4A9OS85MqJ12P60zsGkr4b60ERiQ1ZKFDeWH11qG9OXIRHh1Lqg-KQFRKQOfn8NF6PUA8xw-9UcencnyCAiW8eZbYRUCW7ISf153QCrMrOolVezULKQ"/>
+</div>
+</div>
+<button class="w-full mt-md py-sm border border-outline-variant/30 font-mono-label text-mono-label text-on-surface-variant hover:bg-white/5 transition-all rounded">VIEW_COMPLETE_GITHUB</button>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="w-full py-lg px-margin-mobile md:px-margin-desktop grid grid-cols-1 md:grid-cols-2 gap-md bg-surface-container-lowest/90 backdrop-blur-md border-t border-outline-variant/20">
+<div class="flex flex-col gap-sm">
+<span class="font-mono-label text-mono-label text-tertiary-fixed-dim">NEURAL_OS // CAREER_LOGS</span>
+<p class="font-mono-code text-mono-code text-secondary-fixed-dim">©2024 NEURAL_OS // BUILT_FOR_THE_NEXT_CORE</p>
+</div>
+<div class="flex flex-wrap md:justify-end gap-md items-center">
+<a class="font-mono-code text-mono-code text-outline hover:text-secondary hover:glow-sm transition-all hover:translate-x-1 duration-200" href="#">GITHUB</a>
+<a class="font-mono-code text-mono-code text-outline hover:text-secondary hover:glow-sm transition-all hover:translate-x-1 duration-200" href="#">LINKEDIN</a>
+<a class="font-mono-code text-mono-code text-outline hover:text-secondary hover:glow-sm transition-all hover:translate-x-1 duration-200" href="#">HUGGINGFACE</a>
+<a class="font-mono-code text-mono-code text-primary-fixed" href="#">CONNECT_KERNEL</a>
+</div>
+</footer>
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const entries = document.querySelectorAll('.glass-pane');
+            entries.forEach(entry => {
+                entry.addEventListener('mouseenter', () => {
+                    entry.style.transform = 'translateY(-2px)';
+                });
+                entry.addEventListener('mouseleave', () => {
+                    entry.style.transform = 'translateY(0)';
+                });
+            });
+        });
+    </script>
+</body></html>
