@@ -5,6 +5,7 @@ import Link from 'next/link';
 import NeuralCoreCanvas from '@/components/NeuralCoreCanvas';
 import { timelineData } from '@/data/timeline';
 import { capabilitiesData } from '@/data/capabilities';
+import { portfolioData } from '@/data/portfolio';
 
 export default function HomePage() {
   const [name, setName] = useState('');
@@ -183,7 +184,7 @@ export default function HomePage() {
               STACK_ARCHITECTURE
             </h3>
           </div>
-          <p className="text-on-surface-variant font-mono-code text-mono-code max-w-md opacity-70">
+          <p className="text-on-surface-variant font-mono-code text-mono-code max-w-md opacity-70 hidden lg:block">
             A multi-layered ecosystem optimized for high-performance AI integration.
           </p>
         </div>
@@ -279,92 +280,84 @@ export default function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-gutter">
-            {/* Project 1 */}
-            <div className="glass-pane rounded-xl overflow-hidden group cursor-pointer border-primary/10 flex flex-col h-full">
-              <div className="h-64 relative overflow-hidden bg-surface-container-low">
-                <img 
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
-                  alt="Futuristic glowing dashboard interface with data nodes" 
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuCN_p5kJVFOopy7vVe42vQNp2rFjs0uquzQlKj8qlpKj_8ICfcgB2aEiQrvF7X_ZiqSIAvZhSBBY7FFC3dwEmUiIxhVR3qvqd0AfgNI7612cbTsy-KGySwm0UJMWXLKbtfFXwB3sWa7yLMwMCzbe2H6DzS4M2HK5Cfko65dFciXnVjXtq6G5grWJTjLzj4zVf7CC2yypaFPFRLmFbLcMHSFacyC2Qc5Cj3302_TBjJPIj-bsFY-pCwMD-KzAPnx0oTr-gHRkHM-K5s"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest to-transparent opacity-80"></div>
-              </div>
-              <div className="p-md space-y-md flex flex-col flex-grow justify-between">
-                <div>
-                  <div className="flex justify-between items-start">
-                    <h3 className="font-headline-md text-on-surface group-hover:text-primary transition-colors font-bold">
-                      Deep-UI Generator
-                    </h3>
-                    <span className="material-symbols-outlined text-primary">north_east</span>
-                  </div>
-                  <p className="text-on-surface-variant text-body-sm opacity-80 mt-sm">
-                    An autonomous UI system that generates pixel-perfect Next.js components from high-level natural language descriptions.
-                  </p>
-                </div>
-                <div className="pt-base border-t border-outline-variant/10 font-mono-code text-[11px] text-on-surface-variant flex flex-wrap gap-md">
-                  <span>ARCH: TRANSFORMER-BASED</span>
-                  <span>CORE: NEXT.JS + OPENAI</span>
-                </div>
-              </div>
-            </div>
+            {portfolioData.map((project) => {
+              const isFlagship = project.flagship;
+              const accentColor = project.theme === 'primary' ? 'text-primary' : 'text-secondary';
+              const hoverColor = project.theme === 'primary' ? 'group-hover:text-primary' : 'group-hover:text-secondary';
+              const borderClass = project.theme === 'primary' ? 'border-primary/10' : 'border-secondary/10';
 
-            {/* Project 2 */}
-            <div className="glass-pane rounded-xl overflow-hidden group cursor-pointer border-secondary/10 flex flex-col h-full">
-              <div className="h-64 relative overflow-hidden bg-surface-container-low">
-                <img 
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
-                  alt="Abstract 3D manifold visualization" 
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuD_Z5HOd3oXd-Bq_YIow3xtwOkzmPGWaGvMNYjOHMmDLnDjbaROpiyuFAsAo2mLezx2SORF49E32cdJSxSFEVxEYeg86Oti8A6SuJHBuIvFe3RAWvJioSjshBIao1qZeJOEAAJ7n9jnKm-DwuQJX5YGkwJmgiJptAlX8U6y_1Rl3835UXk-Y-xzOGkCzVnr3h8aMzMwsvFdDSIMDk_dPfICLcs2SrH0q4Kx2CGi_bJmuVCT4BE-VdJmkTDRxj-DtE0OK_RWktcf-hc"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest to-transparent opacity-80"></div>
-              </div>
-              <div className="p-md space-y-md flex flex-col flex-grow justify-between">
-                <div>
-                  <div className="flex justify-between items-start">
-                    <h3 className="font-headline-md text-on-surface group-hover:text-secondary transition-colors font-bold">
-                      Latent Space Explorer
-                    </h3>
-                    <span className="material-symbols-outlined text-secondary">north_east</span>
-                  </div>
-                  <p className="text-on-surface-variant text-body-sm opacity-80 mt-sm">
-                    Visualizing high-dimensional embedding spaces using WebGL. Real-time semantic clustering for large-scale document datasets.
-                  </p>
-                </div>
-                <div className="pt-base border-t border-outline-variant/10 font-mono-code text-[11px] text-on-surface-variant flex flex-wrap gap-md">
-                  <span>ARCH: T-SNE / UMAP</span>
-                  <span>CORE: THREE.JS + PINECONE</span>
-                </div>
-              </div>
-            </div>
+              if (isFlagship) {
+                return (
+                  <Link 
+                    key={project.id}
+                    href={`/portfolio/${project.id}`}
+                    className={`glass-pane rounded-xl overflow-hidden group cursor-pointer ${borderClass} lg:col-span-2 flex flex-col md:flex-row`}
+                  >
+                    <div className="md:w-1/2 h-64 md:h-auto relative overflow-hidden bg-surface-container-low min-h-[250px]">
+                      <img 
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
+                        alt={project.title}
+                        src={project.image}
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-r from-transparent to-surface-container-lowest hidden md:block"></div>
+                      <div className="absolute inset-0 bg-gradient-to-t from-transparent to-surface-container-lowest md:hidden"></div>
+                    </div>
+                    <div className="md:w-1/2 p-lg space-y-md flex flex-col justify-between">
+                      <div>
+                        <div className="flex items-center gap-xs text-primary font-mono-label text-xs uppercase">
+                          <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+                          Flagship_Node
+                        </div>
+                        <h3 className="font-headline-md text-on-surface font-bold mt-sm group-hover:text-primary transition-colors">
+                          {project.title}
+                        </h3>
+                        <p className="text-on-surface-variant text-body-sm opacity-80 mt-sm">
+                          {project.description}
+                        </p>
+                      </div>
+                      <div className="pt-base border-t border-outline-variant/10 font-mono-code text-[11px] text-on-surface-variant flex flex-wrap gap-md mt-md">
+                        <span>{project.arch}</span>
+                        <span>{project.core}</span>
+                      </div>
+                    </div>
+                  </Link>
+                );
+              }
 
-            {/* Project 3 */}
-            <div className="glass-pane rounded-xl overflow-hidden group cursor-pointer border-white/10 lg:col-span-2 flex flex-col md:flex-row">
-              <div className="md:w-1/2 h-64 md:h-auto relative bg-surface-container-low min-h-[250px]">
-                <img 
-                  className="w-full h-full object-cover" 
-                  alt="Matrix rain code effect with glowing text" 
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuCRQ3F4vCWm6PFbsVSl1psZjvu8Y4jo04cAm7u3K6X-09SEHAbTJeTBhm_NeC0GJdefnoLevv6rz2Jr__S7vdfYZY8YRF3E1bEeNjIlkzxsgfsgM-dZaxDDGdxcIAIQ4T4jZDeun2QLbhNvwGiKCvwngxhued8qEzqg1M7OdP38MW2xegc3-F1D_SUsryNT77yniPy4zkcz8oQyhh5LwcxfMOZshVHTFK9fi8ZlbtwEg1C2yzbZ_2XjHQ7dQy-jbo1IOk9l7jauHCA"
-                />
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent to-surface-container-lowest hidden md:block"></div>
-                <div className="absolute inset-0 bg-gradient-to-t from-transparent to-surface-container-lowest md:hidden"></div>
-              </div>
-              <div className="md:w-1/2 p-lg space-y-md flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center gap-xs text-primary font-mono-label text-xs uppercase">
-                    <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
-                    Flagship_Node
+              return (
+                <Link 
+                  key={project.id}
+                  href={`/portfolio/${project.id}`}
+                  className={`glass-pane rounded-xl overflow-hidden group cursor-pointer ${borderClass} flex flex-col h-full`}
+                >
+                  <div className="h-64 relative overflow-hidden bg-surface-container-low">
+                    <img 
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
+                      alt={project.title}
+                      src={project.image}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest to-transparent opacity-80"></div>
                   </div>
-                  <h3 className="font-headline-md text-on-surface font-bold mt-sm">Synapse Context-Manager</h3>
-                  <p className="text-on-surface-variant text-body-sm opacity-80 mt-sm">
-                    A persistent memory layer for autonomous agents using hybrid vector-relational storage. Designed for multi-session long-term reasoning tasks.
-                  </p>
-                </div>
-                <div className="pt-base border-t border-outline-variant/10 font-mono-code text-[11px] text-on-surface-variant flex flex-wrap gap-md mt-md">
-                  <span>ARCH: RAG PIPELINE v2</span>
-                  <span>CORE: LANGCHAIN + POSTGRES</span>
-                </div>
-              </div>
-            </div>
+                  <div className="p-md space-y-md flex flex-col flex-grow justify-between">
+                    <div>
+                      <div className="flex justify-between items-start">
+                        <h3 className={`font-headline-md text-on-surface ${hoverColor} transition-colors font-bold`}>
+                          {project.title}
+                        </h3>
+                        <span className={`material-symbols-outlined ${accentColor}`}>north_east</span>
+                      </div>
+                      <p className="text-on-surface-variant text-body-sm opacity-80 mt-sm">
+                        {project.description}
+                      </p>
+                    </div>
+                    <div className="pt-base border-t border-outline-variant/10 font-mono-code text-[11px] text-on-surface-variant flex flex-wrap gap-md">
+                      <span>{project.arch}</span>
+                      <span>{project.core}</span>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>

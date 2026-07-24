@@ -1,0 +1,1066 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+
+type DataType = 'capabilities' | 'portfolio' | 'reports' | 'timeline';
+
+export default function AdminDashboard() {
+  const router = useRouter();
+  const [authorized, setAuthorized] = useState(false);
+  const [checking, setChecking] = useState(true);
+  const [activeTab, setActiveTab] = useState<DataType>('capabilities');
+  const [data, setData] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
+
+  // Form State
+  const [editingItem, setEditingItem] = useState<any | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editingIndex, setEditingIndex] = useState<number | null>(null);
+
+  // Drag and Drop State
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+
+  const handleDragStart = (e: React.DragEvent, index: number) => {
+    setDraggedIndex(index);
+    e.dataTransfer.effectAllowed = 'move';
+  };
+
+  const handleDragOver = (e: React.DragEvent, index: number) => {
+    e.preventDefault();
+    if (draggedIndex === null || draggedIndex === index) return;
+
+    const updatedData = [...data];
+    const draggedItem = updatedData[draggedIndex];
+    updatedData.splice(draggedIndex, 1);
+    updatedData.splice(index, 0, draggedItem);
+
+    setDraggedIndex(index);
+    setData(updatedData);
+  };
+
+  const handleDragEnd = () => {
+    if (draggedIndex !== null) {
+      setDraggedIndex(null);
+      handleSaveAll(data);
+    }
+  };
+
+  useEffect(() => {
+    // Verify auth session
+    fetch('/api/admin/auth')
+      .then((res) => res.json())
+      .then((data) => {
+        if (!data.authenticated) {
+          router.push('/login');
+        } else {
+          setAuthorized(true);
+          setChecking(false);
+        }
+      })
+      .catch(() => {
+        router.push('/login');
+      });
+  }, [router]);
+
+  // Fetch data whenever activeTab changes
+  useEffect(() => {
+    if (!authorized) return;
+    fetchData();
+  }, [activeTab, authorized]);
+
+  const fetchData = async () => {
+    setLoading(true);
+    setMessage(null);
+    try {
+      const res = await fetch(`/api/admin/${activeTab}`);
+      if (res.ok) {
+        const json = await res.json();
+        setData(json);
+      } else {
+        setMessage({ text: `Failed to load ${activeTab} data`, type: 'error' });
+      }
+    } catch (err) {
+      setMessage({ text: 'Error connecting to the API', type: 'error' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/admin/auth', { method: 'DELETE' });
+      router.push('/login');
+    } catch (error) {
+      console.error('Logout error', error);
+    }
+  };
+
+  const handleSaveAll = async (currentData: any[]) => {
+    setLoading(true);
+    setMessage(null);
+    try {
+      const res = await fetch(`/api/admin/${activeTab}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(currentData),
+      });
+      if (res.ok) {
+        setMessage({ text: 'Data saved successfully to local files!', type: 'success' });
+        setData(currentData);
+        // Clear message after 3 seconds
+        setTimeout(() => setMessage(null), 3000);
+      } else {
+        const errorJson = await res.json();
+        setMessage({ text: errorJson.error || 'Failed to save data', type: 'error' });
+      }
+    } catch (err) {
+      setMessage({ text: 'Error connecting to the API for saving', type: 'error' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const startEdit = (item: any, index: number) => {
+    setEditingItem(JSON.parse(JSON.stringify(item))); // Deep copy
+    setEditingIndex(index);
+    setIsEditing(true);
+  };
+
+  const startNew = () => {
+    const newItem = getEmptyItem(activeTab);
+    setEditingItem(newItem);
+    setEditingIndex(null);
+    setIsEditing(true);
+  };
+
+  const handleDelete = (index: number) => {
+    if (!confirm('Are you sure you want to delete this item?')) return;
+    const updatedData = [...data];
+    updatedData.splice(index, 1);
+    setData(updatedData);
+    handleSaveAll(updatedData);
+  };
+
+  const saveItemForm = () => {
+    if (!editingItem) return;
+
+    // Validate ID
+    if (!editingItem.id && activeTab !== 'reports') {
+      // reports has id, but just double checking
+      alert('ID is required');
+      return;
+    }
+
+    const updatedData = [...data];
+    if (editingIndex !== null) {
+      // Edit existing
+      updatedData[editingIndex] = editingItem;
+    } else {
+      // Add new
+      // Check if ID is unique
+      const exists = data.some((item) => item.id === editingItem.id);
+      if (exists) {
+        alert('Item ID must be unique');
+        return;
+      }
+      updatedData.push(editingItem);
+    }
+
+    setData(updatedData);
+    setIsEditing(false);
+    setEditingItem(null);
+    setEditingIndex(null);
+
+    // Save to server
+    handleSaveAll(updatedData);
+  };
+
+  const getEmptyItem = (type: DataType) => {
+    switch (type) {
+      case 'capabilities':
+        return {
+          id: '',
+          title: '',
+          label: '',
+          icon: 'web_asset',
+          skills: [],
+          theme: 'primary',
+        };
+      case 'portfolio':
+        return {
+          id: '',
+          title: '',
+          description: '',
+          longDescription: '',
+          image: '',
+          arch: '',
+          core: '',
+          tags: [],
+          theme: 'primary',
+          flagship: false,
+          features: [],
+        };
+      case 'reports':
+        return {
+          id: '',
+          title: '',
+          date: new Date().toISOString().split('T')[0],
+          readTime: '5 MIN',
+          tag: 'SYSTEM',
+          description: '',
+          longDescription: '',
+          image: '',
+          icon: 'terminal',
+          theme: 'primary',
+          featured: false,
+          author: 'SYSTEM',
+          sections: [],
+        };
+      case 'timeline':
+        return {
+          id: '',
+          role: '',
+          company: '',
+          period: '',
+          description: '',
+          tags: [],
+          theme: 'primary',
+          status: '[CURRENT]',
+          coreObjectives: [],
+          systemImpact: '',
+        };
+    }
+  };
+
+  if (checking) {
+    return (
+      <div className="min-h-screen bg-[#0A0A14] flex items-center justify-center font-mono text-primary">
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+          <p className="text-xs uppercase tracking-widest animate-pulse">Verifying Credentials...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!authorized) return null;
+
+  return (
+    <div className="min-h-screen bg-[#0A0A14] text-white font-mono flex flex-col">
+      {/* Admin Navbar */}
+      <header className="h-20 bg-surface/40 backdrop-blur-xl border-b border-outline-variant/20 px-8 flex items-center justify-between shadow-[0_4px_30px_rgba(0,0,0,0.3)] shrink-0">
+        <div className="flex items-center gap-4">
+          <span className="text-[10px] bg-primary/20 text-primary border border-primary/30 px-2 py-0.5 rounded font-bold uppercase tracking-wider">
+            KERNEL_ADMIN
+          </span>
+          <h1 className="text-xl font-bold bg-gradient-to-r from-primary-container to-secondary bg-clip-text text-transparent">
+            NEURAL_OS // BACKSTAGE
+          </h1>
+        </div>
+        <div className="flex items-center gap-4">
+          <span className="text-xs text-on-surface-variant/60 hidden sm:inline">vicase312@gmail.com</span>
+          <button
+            onClick={handleLogout}
+            className="px-4 py-2 border border-red-500/30 text-red-400 hover:bg-red-500/10 rounded text-xs font-bold transition-all cursor-pointer uppercase"
+          >
+            TERMINATE_SESSION
+          </button>
+        </div>
+      </header>
+
+      {/* Main Body */}
+      <div className="flex-1 flex overflow-hidden">
+        {/* Sidebar / Tabs */}
+        <aside className="w-64 bg-[#0e0e1c] border-r border-outline-variant/10 flex flex-col p-6 gap-2 shrink-0">
+          <div className="text-[10px] text-on-surface-variant/40 tracking-widest uppercase mb-4 pl-3">
+            DATA_SCHEMAS
+          </div>
+          {(['capabilities', 'portfolio', 'reports', 'timeline'] as DataType[]).map((tab) => (
+            <button
+              key={tab}
+              onClick={() => {
+                setActiveTab(tab);
+                setIsEditing(false);
+                setEditingItem(null);
+              }}
+              className={`w-full text-left px-4 py-3 rounded-lg text-xs font-bold transition-all uppercase tracking-wider flex items-center justify-between group cursor-pointer ${
+                activeTab === tab
+                  ? 'bg-primary-container/20 text-primary border-l-2 border-primary'
+                  : 'text-on-surface-variant/70 hover:text-white hover:bg-surface-container-low/30'
+              }`}
+            >
+              <span>{tab.replace('_', ' ')}</span>
+              <span className={`material-symbols-outlined text-sm opacity-50 group-hover:opacity-100 transition-opacity`}>
+                {tab === 'capabilities'
+                  ? 'psychology'
+                  : tab === 'portfolio'
+                  ? 'work'
+                  : tab === 'reports'
+                  ? 'description'
+                  : 'timeline'}
+              </span>
+            </button>
+          ))}
+        </aside>
+
+        {/* Content Area */}
+        <main className="flex-1 flex flex-col p-8 overflow-y-auto relative">
+          {message && (
+            <div
+              className={`fixed top-24 right-8 z-50 p-4 rounded-lg shadow-[0_10px_50px_rgba(0,0,0,0.5)] border min-w-[320px] md:min-w-[380px] max-w-lg backdrop-blur-md animate-in fade-in slide-in-from-top-4 duration-300 ${
+                message.type === 'success'
+                  ? 'bg-green-500/15 border-green-500/30 text-green-400'
+                  : 'bg-red-500/15 border-red-500/30 text-red-400'
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-sm">
+                  {message.type === 'success' ? 'check_circle' : 'gpp_maybe'}
+                </span>
+                <span className="text-xs uppercase font-bold tracking-wider">{message.text}</span>
+              </div>
+            </div>
+          )}
+
+          {isEditing ? (
+            /* Editing Form Mode */
+            <div className="w-full space-y-6 animate-in fade-in duration-200">
+              <div className="flex justify-between items-center border-b border-outline-variant/10 pb-4">
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => {
+                      setIsEditing(false);
+                      setEditingItem(null);
+                    }}
+                    className="p-1 border border-outline-variant/30 hover:border-primary rounded text-on-surface-variant hover:text-primary transition-all cursor-pointer flex items-center"
+                  >
+                    <span className="material-symbols-outlined text-lg">arrow_back</span>
+                  </button>
+                  <h2 className="text-lg font-bold uppercase tracking-wide">
+                    {editingIndex !== null ? 'EDITING_ITEM' : 'NEW_ITEM'} // {activeTab}
+                  </h2>
+                </div>
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => {
+                      setIsEditing(false);
+                      setEditingItem(null);
+                    }}
+                    className="px-4 py-2 border border-outline-variant/30 text-on-surface-variant hover:text-white rounded text-xs font-bold transition-all cursor-pointer"
+                  >
+                    CANCEL
+                  </button>
+                  <button
+                    onClick={saveItemForm}
+                    className="px-5 py-2 bg-primary-container text-on-primary-container hover:scale-[1.02] active:scale-[0.98] rounded text-xs font-bold transition-all cursor-pointer shadow-[0_0_15px_rgba(0,219,233,0.15)]"
+                  >
+                    SAVE_CHANGES
+                  </button>
+                </div>
+              </div>
+
+              {/* Dynamic form fields depending on activeTab */}
+              <div className="flex flex-col gap-6 bg-surface/30 backdrop-blur border border-outline-variant/10 p-8 rounded-lg">
+                {/* ID (Unique key) */}
+                <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                  <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                    <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">ID (Unique key)</label>
+                  </div>
+                  <div className="flex-1 w-full">
+                    <input
+                      type="text"
+                      disabled={editingIndex !== null}
+                      value={editingItem.id || ''}
+                      onChange={(e) => setEditingItem({ ...editingItem, id: e.target.value })}
+                      className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white placeholder-on-surface-variant/20 outline-none transition-all disabled:opacity-50"
+                      placeholder="e.g. cloud-interface"
+                    />
+                  </div>
+                </div>
+
+                {/* Title / Role */}
+                <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                  <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                    <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Title / Role</label>
+                  </div>
+                  <div className="flex-1 w-full">
+                    <input
+                      type="text"
+                      value={editingItem.title || editingItem.role || ''}
+                      onChange={(e) => {
+                        if (activeTab === 'timeline') {
+                          setEditingItem({ ...editingItem, role: e.target.value });
+                        } else {
+                          setEditingItem({ ...editingItem, title: e.target.value });
+                        }
+                      }}
+                      className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
+                      placeholder="Enter title or role"
+                    />
+                  </div>
+                </div>
+
+                {/* Theme Selector */}
+                <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                  <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                    <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Theme Option</label>
+                  </div>
+                  <div className="flex-1 w-full">
+                    <select
+                      value={editingItem.theme || 'primary'}
+                      onChange={(e) => setEditingItem({ ...editingItem, theme: e.target.value })}
+                      className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
+                    >
+                      <option value="primary">Primary</option>
+                      <option value="secondary">Secondary</option>
+                      {['portfolio', 'timeline'].includes(activeTab) && <option value="tertiary">Tertiary</option>}
+                    </select>
+                  </div>
+                </div>
+
+                {/* DataType-Specific Fields */}
+                {activeTab === 'capabilities' && (
+                  <>
+                    {/* Label (Sub-header) */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Label (Sub-header)</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="text"
+                          value={editingItem.label || ''}
+                          onChange={(e) => setEditingItem({ ...editingItem, label: e.target.value })}
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
+                          placeholder="e.g. L0_INTERFACE"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Icon Name */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Icon Name (Material Symbols)</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="text"
+                          value={editingItem.icon || ''}
+                          onChange={(e) => setEditingItem({ ...editingItem, icon: e.target.value })}
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
+                          placeholder="e.g. web_asset, psychology"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Skills */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10 last:border-b-0 last:pb-0">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Skills (Comma Separated)</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="text"
+                          value={editingItem.skills?.join(', ') || ''}
+                          onChange={(e) =>
+                            setEditingItem({
+                              ...editingItem,
+                              skills: e.target.value.split(',').map((s) => s.trim()).filter(Boolean),
+                            })
+                          }
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
+                          placeholder="React, TypeScript, CSS"
+                        />
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {activeTab === 'portfolio' && (
+                  <>
+                    {/* Architecture (arch) */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Architecture (arch)</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="text"
+                          value={editingItem.arch || ''}
+                          onChange={(e) => setEditingItem({ ...editingItem, arch: e.target.value })}
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
+                          placeholder="e.g. NEXTJS_NEURAL_ROUTING"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Core Stack (core) */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Core Stack (core)</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="text"
+                          value={editingItem.core || ''}
+                          onChange={(e) => setEditingItem({ ...editingItem, core: e.target.value })}
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
+                          placeholder="e.g. React 19 / Canvas"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Image Path */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Image Path</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="text"
+                          value={editingItem.image || ''}
+                          onChange={(e) => setEditingItem({ ...editingItem, image: e.target.value })}
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
+                          placeholder="e.g. /images/project.png"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Flagship Project */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Flagship Status</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <label className="flex items-center gap-3 px-3 py-2 bg-[#111122]/40 border border-outline-variant/30 rounded w-full cursor-pointer hover:border-primary/50 transition-all select-none">
+                          <input
+                            type="checkbox"
+                            checked={editingItem.flagship || false}
+                            onChange={(e) => setEditingItem({ ...editingItem, flagship: e.target.checked })}
+                            className="w-4 h-4 rounded accent-primary bg-black/40 border border-outline-variant/30"
+                          />
+                          <span className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase">Flagship Project</span>
+                        </label>
+                      </div>
+                    </div>
+
+                    {/* Short Description */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Short Description</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="text"
+                          value={editingItem.description || ''}
+                          onChange={(e) => setEditingItem({ ...editingItem, description: e.target.value })}
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
+                          placeholder="Brief project highlight"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Long Description */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Long Description</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <textarea
+                          rows={4}
+                          value={editingItem.longDescription || ''}
+                          onChange={(e) => setEditingItem({ ...editingItem, longDescription: e.target.value })}
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2 text-xs text-white outline-none transition-all resize-y font-sans"
+                          placeholder="In-depth details about architecture, performance, etc."
+                        />
+                      </div>
+                    </div>
+
+                    {/* Tags */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Tags (Comma Separated)</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="text"
+                          value={editingItem.tags?.join(', ') || ''}
+                          onChange={(e) =>
+                            setEditingItem({
+                              ...editingItem,
+                              tags: e.target.value.split(',').map((s) => s.trim()).filter(Boolean),
+                            })
+                          }
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
+                          placeholder="AI, Web3, Graphics"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Features */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10 last:border-b-0 last:pb-0">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Features / Components</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="text"
+                          value={editingItem.features?.join(', ') || ''}
+                          onChange={(e) =>
+                            setEditingItem({
+                              ...editingItem,
+                              features: e.target.value.split(',').map((s) => s.trim()).filter(Boolean),
+                            })
+                          }
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
+                          placeholder="Realtime logs stream, Custom visualizer"
+                        />
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {activeTab === 'reports' && (
+                  <>
+                    {/* Date */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Date</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="text"
+                          value={editingItem.date || ''}
+                          onChange={(e) => setEditingItem({ ...editingItem, date: e.target.value })}
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
+                          placeholder="e.g. 2026-07-24"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Read Time */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Read Time</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="text"
+                          value={editingItem.readTime || ''}
+                          onChange={(e) => setEditingItem({ ...editingItem, readTime: e.target.value })}
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
+                          placeholder="e.g. 5 MIN"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Tag Category */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Tag Category</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="text"
+                          value={editingItem.tag || ''}
+                          onChange={(e) => setEditingItem({ ...editingItem, tag: e.target.value })}
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
+                          placeholder="e.g. NEURAL_LOG / SYSTEM"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Author */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Author</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="text"
+                          value={editingItem.author || ''}
+                          onChange={(e) => setEditingItem({ ...editingItem, author: e.target.value })}
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
+                          placeholder="Author Name"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Image Path (Optional) */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Image Path (Optional)</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="text"
+                          value={editingItem.image || ''}
+                          onChange={(e) => setEditingItem({ ...editingItem, image: e.target.value })}
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
+                          placeholder="/images/report.jpg"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Icon (Optional) */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Icon (Optional)</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="text"
+                          value={editingItem.icon || ''}
+                          onChange={(e) => setEditingItem({ ...editingItem, icon: e.target.value })}
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
+                          placeholder="terminal"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Featured Report */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Featured Status</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <label className="flex items-center gap-3 px-3 py-2 bg-[#111122]/40 border border-outline-variant/30 rounded w-full cursor-pointer hover:border-primary/50 transition-all select-none">
+                          <input
+                            type="checkbox"
+                            checked={editingItem.featured || false}
+                            onChange={(e) => setEditingItem({ ...editingItem, featured: e.target.checked })}
+                            className="w-4 h-4 rounded accent-primary bg-black/40 border border-outline-variant/30"
+                          />
+                          <span className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase">Featured Report</span>
+                        </label>
+                      </div>
+                    </div>
+
+                    {/* Short Description */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Short Description</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="text"
+                          value={editingItem.description || ''}
+                          onChange={(e) => setEditingItem({ ...editingItem, description: e.target.value })}
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
+                          placeholder="Brief summary"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Long Description */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Long Description</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <textarea
+                          rows={4}
+                          value={editingItem.longDescription || ''}
+                          onChange={(e) => setEditingItem({ ...editingItem, longDescription: e.target.value })}
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2 text-xs text-white outline-none transition-all resize-y font-sans"
+                          placeholder="Article intro body content"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Report Sections Manager */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10 last:border-b-0 last:pb-0">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Article Sections</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <div className="flex justify-between items-center mb-4">
+                          <span className="text-[10px] text-on-surface-variant/60 uppercase tracking-wider">Configure report paragraphs</span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const secs = editingItem.sections || [];
+                              setEditingItem({
+                                ...editingItem,
+                                sections: [...secs, { title: '', content: '' }],
+                              });
+                            }}
+                            className="px-3 py-1.5 bg-[#111122]/60 border border-primary/30 text-primary hover:bg-primary/10 rounded text-[10px] font-bold transition-all cursor-pointer uppercase"
+                          >
+                            + ADD_SECTION
+                          </button>
+                        </div>
+
+                        <div className="space-y-4">
+                          {(editingItem.sections || []).map((sec: any, sIdx: number) => (
+                            <div key={sIdx} className="p-4 bg-[#111122]/30 border border-outline-variant/20 rounded relative">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const secs = [...(editingItem.sections || [])];
+                                  secs.splice(sIdx, 1);
+                                  setEditingItem({ ...editingItem, sections: secs });
+                                }}
+                                className="absolute top-2 right-2 text-red-400 hover:text-red-300 font-bold text-xs"
+                              >
+                                REMOVE
+                              </button>
+                              <div className="grid grid-cols-1 gap-3">
+                                <div className="space-y-1">
+                                  <label className="text-[9px] text-on-surface-variant/60 tracking-wider uppercase block">Section Header</label>
+                                  <input
+                                    type="text"
+                                    value={sec.title || ''}
+                                    onChange={(e) => {
+                                      const secs = [...(editingItem.sections || [])];
+                                      secs[sIdx].title = e.target.value;
+                                      setEditingItem({ ...editingItem, sections: secs });
+                                    }}
+                                    className="w-full bg-[#0c0c16] border border-outline-variant/20 focus:border-primary rounded px-2.5 py-1.5 text-xs text-white outline-none"
+                                    placeholder="e.g. 01. INITIALIZATION_LOGS"
+                                  />
+                                </div>
+                                <div className="space-y-1">
+                                  <label className="text-[9px] text-on-surface-variant/60 tracking-wider uppercase block">Section Body Content</label>
+                                  <textarea
+                                    rows={3}
+                                    value={sec.content || ''}
+                                    onChange={(e) => {
+                                      const secs = [...(editingItem.sections || [])];
+                                      secs[sIdx].content = e.target.value;
+                                      setEditingItem({ ...editingItem, sections: secs });
+                                    }}
+                                    className="w-full bg-[#0c0c16] border border-outline-variant/20 focus:border-primary rounded px-2.5 py-1.5 text-xs text-white outline-none font-sans"
+                                    placeholder="Enter detailed content..."
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {activeTab === 'timeline' && (
+                  <>
+                    {/* Company */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Company</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="text"
+                          value={editingItem.company || ''}
+                          onChange={(e) => setEditingItem({ ...editingItem, company: e.target.value })}
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
+                          placeholder="e.g. Google / Startup Inc"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Work Period */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Work Period</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="text"
+                          value={editingItem.period || ''}
+                          onChange={(e) => setEditingItem({ ...editingItem, period: e.target.value })}
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
+                          placeholder="e.g. 2024 - PRESENT"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Status */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Status</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <select
+                          value={editingItem.status || '[CURRENT]'}
+                          onChange={(e) => setEditingItem({ ...editingItem, status: e.target.value })}
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
+                        >
+                          <option value="[CURRENT]">[CURRENT]</option>
+                          <option value="[ARCHIVED]">[ARCHIVED]</option>
+                          <option value="[HISTORY]">[HISTORY]</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Timeline Overview Description */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Overview Description</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="text"
+                          value={editingItem.description || ''}
+                          onChange={(e) => setEditingItem({ ...editingItem, description: e.target.value })}
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
+                          placeholder="Role summary"
+                        />
+                      </div>
+                    </div>
+
+                    {/* System Impact */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">System Impact</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="text"
+                          value={editingItem.systemImpact || ''}
+                          onChange={(e) => setEditingItem({ ...editingItem, systemImpact: e.target.value })}
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
+                          placeholder="e.g. Accelerated neural logic runtime by 45%"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Tags */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Tags (Comma Separated)</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="text"
+                          value={editingItem.tags?.join(', ') || ''}
+                          onChange={(e) =>
+                            setEditingItem({
+                              ...editingItem,
+                              tags: e.target.value.split(',').map((s) => s.trim()).filter(Boolean),
+                            })
+                          }
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
+                          placeholder="Next.js, LLMs, PyTorch"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Core Objectives */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10 last:border-b-0 last:pb-0">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Core Objectives</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="text"
+                          value={editingItem.coreObjectives?.join(', ') || ''}
+                          onChange={(e) =>
+                            setEditingItem({
+                              ...editingItem,
+                              coreObjectives: e.target.value.split(',').map((s) => s.trim()).filter(Boolean),
+                            })
+                          }
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
+                          placeholder="Building AI features, Enhancing frontend rendering efficiency"
+                        />
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          ) : (
+            /* Items List Mode */
+            <div className="space-y-6">
+              <div className="flex justify-between items-center border-b border-outline-variant/10 pb-4">
+                <div>
+                  <h2 className="text-xl font-bold uppercase tracking-wider">{activeTab} Manager</h2>
+                  <p className="text-xs text-on-surface-variant/60 uppercase mt-0.5">
+                    Modifying {data.length} records in `src/data/{activeTab}.ts`
+                  </p>
+                </div>
+                <button
+                  onClick={startNew}
+                  className="bg-primary-container text-on-primary-container px-4 py-2.5 rounded font-bold hover:scale-[1.02] active:scale-[0.98] transition-transform text-xs cursor-pointer shadow-[0_0_15px_rgba(0,219,233,0.15)] flex items-center gap-1.5 uppercase"
+                >
+                  <span className="material-symbols-outlined text-sm font-bold">add</span>
+                  <span>NEW_RECORD</span>
+                </button>
+              </div>
+
+              {loading && data.length === 0 ? (
+                <div className="py-20 flex justify-center items-center">
+                  <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+                </div>
+              ) : data.length === 0 ? (
+                <div className="py-20 text-center border border-dashed border-outline-variant/30 rounded-lg">
+                  <span className="material-symbols-outlined text-4xl text-on-surface-variant/40 mb-2">folder_open</span>
+                  <p className="text-xs text-on-surface-variant/60 uppercase">No records found. Create one to begin.</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-4">
+                  {data.map((item, index) => (
+                    <div
+                      key={item.id || index}
+                      draggable={activeTab === 'timeline'}
+                      onDragStart={(e) => handleDragStart(e, index)}
+                      onDragOver={(e) => handleDragOver(e, index)}
+                      onDragEnd={handleDragEnd}
+                      className={`bg-surface/20 border border-outline-variant/10 hover:border-outline-variant/30 rounded-lg p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 transition-all duration-300 shadow-[0_2px_10px_rgba(0,0,0,0.1)] hover:shadow-[0_2px_20px_rgba(0,219,233,0.02)] ${
+                        draggedIndex === index ? 'opacity-30 border-dashed border-primary bg-primary/5 scale-[0.98]' : ''
+                      } ${activeTab === 'timeline' ? 'cursor-grab active:cursor-grabbing' : ''}`}
+                    >
+                      {activeTab === 'timeline' && (
+                        <div className="text-on-surface-variant/40 hover:text-primary transition-colors cursor-grab select-none shrink-0 self-center hidden md:block pr-2">
+                          <span className="material-symbols-outlined select-none pointer-events-none">drag_indicator</span>
+                        </div>
+                      )}
+                      <div className="space-y-1.5 flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] bg-secondary/15 text-secondary px-2 py-0.5 rounded font-bold tracking-wider font-mono">
+                            {item.id || `idx-${index}`}
+                          </span>
+                          <span className="text-[10px] uppercase font-bold tracking-wide text-on-surface-variant/60">
+                            Theme: {item.theme}
+                          </span>
+                        </div>
+                        <h3 className="font-bold text-sm tracking-wide text-white">
+                          {item.title || item.role || 'Untitled'}
+                        </h3>
+                        <p className="text-xs text-on-surface-variant/70 line-clamp-2 max-w-2xl font-sans">
+                          {item.description || item.company || 'No description provided.'}
+                        </p>
+                      </div>
+
+                      <div className="flex gap-2.5 shrink-0 self-end md:self-center">
+                        <button
+                          onClick={() => startEdit(item, index)}
+                          className="px-4 py-2 border border-primary/30 text-primary hover:bg-primary/10 rounded text-xs font-bold transition-all cursor-pointer flex items-center gap-1 uppercase"
+                        >
+                          <span className="material-symbols-outlined text-xs">edit</span>
+                          <span>EDIT</span>
+                        </button>
+                        <button
+                          onClick={() => handleDelete(index)}
+                          className="px-4 py-2 border border-red-500/30 text-red-400 hover:bg-red-500/10 rounded text-xs font-bold transition-all cursor-pointer flex items-center gap-1 uppercase"
+                        >
+                          <span className="material-symbols-outlined text-xs">delete</span>
+                          <span>DELETE</span>
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}

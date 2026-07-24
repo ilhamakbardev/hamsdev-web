@@ -274,3 +274,24 @@ body {
   filter: blur(100px);
   pointer-events: none;
 }
+
+/* Guarantee high-contrast inputs in admin/forms */
+.admin-input, input, textarea, select {
+  color: #ffffff !important;
+  background-color: #121225 !important;
+}
+
+/* Force autofill text to be white and background to be dark */
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus, 
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 30px #121225 inset !important;
+  -webkit-text-fill-color: #ffffff !important;
+  color: #ffffff !important;
+}
+
+input:disabled, textarea:disabled, select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

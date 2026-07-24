@@ -10,6 +10,10 @@ export default function Header() {
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  if (pathname?.startsWith('/admin') || pathname?.startsWith('/login')) {
+    return null;
+  }
+
   const isActive = (path: string) => {
     if (path === '/' && pathname === '/') return true;
     if (path === '/reports' && pathname === '/reports') return true;
