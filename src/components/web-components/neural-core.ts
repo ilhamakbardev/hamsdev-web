@@ -26,6 +26,11 @@ export class NeuralCore extends LitElement {
       width: 100%;
       height: 100%;
     }
+    .canvas-container canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
   `;
 
   render() {

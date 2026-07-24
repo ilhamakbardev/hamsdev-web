@@ -141,16 +141,16 @@ export default async function ProjectDetailPage({
             </div>
           </div>
 
-          <div className="pt-xl flex gap-md">
+          <div className="pt-xl flex flex-col sm:flex-row gap-md w-full">
             <Link 
               href="/#handshake" 
-              className={`flex-grow md:flex-grow-0 px-lg py-md text-center bg-gradient-to-r ${isPrimary ? 'from-primary-container to-secondary' : 'from-secondary to-tertiary'} text-on-primary font-headline-md text-body-base rounded-lg hover:scale-105 transition-transform neural-glow font-bold cursor-pointer`}
+              className={`block w-full sm:inline-block sm:w-auto px-lg py-md text-center bg-gradient-to-r ${isPrimary ? 'from-primary-container to-secondary' : 'from-secondary to-tertiary'} text-on-primary font-headline-md text-body-base rounded-lg hover:scale-105 transition-transform neural-glow font-bold cursor-pointer`}
             >
               DISCUSS_PROJECT
             </Link>
             <Link 
               href="/#portfolio" 
-              className="px-lg py-md text-center border border-white/10 text-on-surface font-headline-md text-body-base rounded-lg hover:bg-white/5 transition-colors font-bold cursor-pointer"
+              className="block w-full sm:inline-block sm:w-auto px-lg py-md text-center border border-white/10 text-on-surface font-headline-md text-body-base rounded-lg hover:bg-white/5 transition-colors font-bold cursor-pointer"
             >
               BACK_TO_GRID
             </Link>

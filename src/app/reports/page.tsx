@@ -50,7 +50,7 @@ export default function ReportsPage() {
 
       {/* Featured Report (Major Article) */}
       {featuredReport && (
-        <article className="mb-xl group relative overflow-hidden rounded-xl glass-pane min-h-[500px] flex flex-col justify-end p-lg z-10">
+        <article className="mb-xl group relative overflow-hidden rounded-xl glass-pane min-h-[500px] flex flex-col justify-end p-md md:p-lg z-10">
           <div className="absolute inset-0 z-0 overflow-hidden bg-surface-container-lowest/80">
             <img 
               className="w-full h-full object-cover scale-105 group-hover:scale-100 transition-transform duration-1000 opacity-40" 
@@ -177,7 +177,7 @@ export default function ReportsPage() {
       </div>
 
       {/* Newsletter / Subscribe Strip */}
-      <section className="glass-pane rounded-xl p-lg flex flex-col md:flex-row items-center justify-between gap-lg mb-xl neural-gradient-border relative z-10">
+      <section className="glass-pane rounded-xl p-md md:p-lg flex flex-col md:flex-row items-center justify-between gap-lg mb-xl neural-gradient-border relative z-10">
         <div className="space-y-xs">
           <h4 className="font-headline-md text-white uppercase tracking-tight font-bold">
             Sync Kernel Intelligence

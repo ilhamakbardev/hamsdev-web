@@ -57,7 +57,7 @@ export default function LogsPage() {
             {timelineData.map((item, index) => {
               const theme = themeConfig[item.theme];
               return (
-                <div key={item.id} className="relative pl-lg group">
+                <div key={item.id} className="relative pl-8 md:pl-lg group">
                   <div 
                     className="node-pulse" 
                     style={{ animationDelay: `${index * 0.5}s` }}

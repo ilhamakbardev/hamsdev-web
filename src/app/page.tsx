@@ -59,9 +59,9 @@ export default function HomePage() {
             </span>
           </div>
 
-          <h1 className="font-display-lg text-display-lg-mobile md:text-display-lg text-primary leading-tight drop-shadow-2xl uppercase">
+          <h1 className="font-display-lg text-[6vw] xs:text-[5vw] sm:text-3xl md:text-display-lg text-primary leading-tight drop-shadow-2xl uppercase">
             HELLO, I&apos;M HAMS. <br />
-            <span className="bg-gradient-to-r from-primary-container via-secondary to-primary-container bg-clip-text text-transparent font-extrabold">
+            <span className="bg-gradient-to-r from-[#00dbe9] via-[#fe00fe] to-[#00dbe9] bg-clip-text text-transparent font-extrabold whitespace-nowrap">
               FROM_PIXELS_TO_PROBABILITY:
             </span>
           </h1>
@@ -72,17 +72,19 @@ export default function HomePage() {
             My workflow executes at the intersection of logical inference and creative UI engineering.
           </p>
 
-          <div className="pt-lg flex flex-col sm:flex-row gap-md justify-center">
+          <div className="pt-lg flex flex-col sm:flex-row gap-md justify-center items-center w-full max-w-md mx-auto">
             <a 
               href="#handshake" 
-              className="px-md sm:px-xl py-md text-center bg-gradient-to-r from-primary-container to-secondary text-on-primary font-headline-md text-body-base rounded-lg hover:scale-105 transition-transform neural-glow font-bold"
+              className="flex items-center justify-center px-6 py-3 bg-gradient-to-r from-[#00dbe9] to-[#fe00fe] text-white font-bold rounded-lg hover:scale-105 transition-transform shadow-[0_0_20px_rgba(0,219,233,0.3)]"
+              style={{ width: '100%', minWidth: '280px', maxWidth: '320px', boxSizing: 'border-box' }}
             >
               CONTACT_UPLINK
             </a>
             <a 
               href="/Muhammad_Ilham_Akbar_CV.pdf"
               download="Muhammad_Ilham_Akbar_CV.pdf"
-              className="px-md sm:px-xl py-md text-center border border-primary/30 backdrop-blur-md text-primary font-headline-md text-body-base rounded-lg hover:bg-primary/10 transition-colors font-bold cursor-pointer"
+              className="flex items-center justify-center px-6 py-3 border border-[#00dbe9]/30 backdrop-blur-md text-[#00dbe9] font-bold rounded-lg hover:bg-[#00dbe9]/10 transition-colors"
+              style={{ width: '100%', minWidth: '280px', maxWidth: '320px', boxSizing: 'border-box' }}
             >
               DOWNLOAD_CV.bin
             </a>
@@ -175,7 +177,7 @@ export default function HomePage() {
 
       {/* Tech Stack / Skills Bento */}
       <section className="px-margin-mobile md:px-margin-desktop max-w-7xl mx-auto py-xl" id="stack">
-        <div className="flex flex-col md:flex-row justify-between items-end gap-md mb-xl">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-md mb-xl">
           <div className="space-y-sm">
             <h2 className="font-mono-label text-mono-label text-secondary tracking-widest uppercase">
               Technical_Capabilities
@@ -302,7 +304,7 @@ export default function HomePage() {
                       <div className="absolute inset-0 bg-gradient-to-r from-transparent to-surface-container-lowest hidden md:block"></div>
                       <div className="absolute inset-0 bg-gradient-to-t from-transparent to-surface-container-lowest md:hidden"></div>
                     </div>
-                    <div className="md:w-1/2 p-lg space-y-md flex flex-col justify-between">
+                    <div className="md:w-1/2 p-md md:p-lg space-y-md flex flex-col justify-between">
                       <div>
                         <div className="flex items-center gap-xs text-primary font-mono-label text-xs uppercase">
                           <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>

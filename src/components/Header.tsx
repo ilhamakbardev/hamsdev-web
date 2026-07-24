@@ -44,7 +44,7 @@ export default function Header() {
   return (
     <header className="fixed top-0 w-full z-50 bg-surface/60 backdrop-blur-xl border-b border-outline-variant/20 shadow-[0_0_20px_rgba(0,219,233,0.1)] transition-all duration-300 ease-in-out h-20 flex justify-between items-center px-margin-mobile md:px-margin-desktop">
       <div className="flex items-center gap-base">
-        <Link href="/" className="font-display-lg text-display-lg-mobile md:text-headline-md bg-gradient-to-r from-primary-container to-secondary bg-clip-text text-transparent font-extrabold tracking-tighter">
+        <Link href="/" className="font-display-lg text-xl md:text-headline-md bg-gradient-to-r from-primary-container to-secondary bg-clip-text text-transparent font-extrabold tracking-tighter">
           HamsDev
         </Link>
       </div>
