@@ -17,7 +17,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "NEURAL_OS | PERSONAL_NARRATIVE_v2.0",
+  title: "Hamsdev",
   description: "Evolving from a seasoned Fullstack Developer to a specialized AI Engineer. Evolving neural interfaces at the intersection of logical inference and creative UI engineering.",
 };
 

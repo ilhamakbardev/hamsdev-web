@@ -243,7 +243,7 @@ export default function HomePage() {
                   }`}>
                     {item.skills.map((skill) => (
                       <div key={skill} className="p-sm glass-pane rounded-lg border-white/5 flex flex-col items-center gap-xs">
-                        <span className="font-mono-label text-mono-label text-on-surface text-center whitespace-nowrap">
+                        <span className="font-mono-label text-[10px] sm:text-mono-label text-on-surface text-center break-words">
                           {skill}
                         </span>
                       </div>
@@ -255,8 +255,8 @@ export default function HomePage() {
                   }`}>
                     {item.skills.map((skill) => (
                       <li key={skill} className="flex items-center gap-sm">
-                        <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                        <span className="whitespace-nowrap">{skill}</span>
+                        <span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0"></span>
+                        <span className="break-words">{skill}</span>
                       </li>
                     ))}
                   </ul>
