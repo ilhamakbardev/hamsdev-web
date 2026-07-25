@@ -4,10 +4,10 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTodayISO } from '@/lib/useClientDate';
 
-type DataType = 'capabilities' | 'portfolio' | 'reports' | 'timeline' | 'footer';
+type DataType = 'capabilities' | 'portfolio' | 'reports' | 'timeline' | 'footer' | 'vitals';
 
 /** Tabs whose list order is meaningful, so rows can be dragged to reorder. */
-const REORDERABLE: DataType[] = ['timeline', 'footer'];
+const REORDERABLE: DataType[] = ['timeline', 'footer', 'vitals'];
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -247,6 +247,14 @@ export default function AdminDashboard() {
           url: '',
           page: 'all',
         };
+      case 'vitals':
+        return {
+          id: '',
+          label: '',
+          value: '',
+          icon: 'terminal',
+          theme: 'primary',
+        };
     }
   };
 
@@ -293,7 +301,7 @@ export default function AdminDashboard() {
           <div className="text-[10px] text-on-surface-variant/40 tracking-widest uppercase mb-4 pl-3">
             DATA_SCHEMAS
           </div>
-          {(['capabilities', 'portfolio', 'reports', 'timeline', 'footer'] as DataType[]).map((tab) => (
+          {(['capabilities', 'portfolio', 'reports', 'timeline', 'footer', 'vitals'] as DataType[]).map((tab) => (
             <button
               key={tab}
               onClick={() => {
@@ -317,6 +325,8 @@ export default function AdminDashboard() {
                   ? 'description'
                   : tab === 'footer'
                   ? 'link'
+                  : tab === 'vitals'
+                  ? 'monitor_heart'
                   : 'timeline'}
               </span>
             </button>
@@ -407,7 +417,7 @@ export default function AdminDashboard() {
                 </div>
 
                 {/* Title / Role */}
-                {activeTab !== 'footer' && (
+                {!['footer', 'vitals'].includes(activeTab) && (
                   <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
                     <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
                       <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Title / Role</label>
@@ -448,6 +458,64 @@ export default function AdminDashboard() {
                       </select>
                     </div>
                   </div>
+                )}
+
+                {activeTab === 'vitals' && (
+                  <>
+                    {/* Label */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Label</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="text"
+                          value={editingItem.label || ''}
+                          onChange={(e) => setEditingItem({ ...editingItem, label: e.target.value })}
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white placeholder-on-surface-variant/20 outline-none transition-all"
+                          placeholder="e.g. Experience Age"
+                        />
+                        <p className="text-[10px] text-on-surface-variant/40 mt-1.5">
+                          Row name on the left side of the vitals card.
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Value */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Value</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="text"
+                          value={editingItem.value || ''}
+                          onChange={(e) => setEditingItem({ ...editingItem, value: e.target.value })}
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white placeholder-on-surface-variant/20 outline-none transition-all"
+                          placeholder="e.g. 8.4 YEARS"
+                        />
+                        <p className="text-[10px] text-on-surface-variant/40 mt-1.5">
+                          Accented text on the right. Shown exactly as typed.
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Icon Name */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10 last:border-b-0 last:pb-0">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Icon Name (Material Symbols)</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="text"
+                          value={editingItem.icon || ''}
+                          onChange={(e) => setEditingItem({ ...editingItem, icon: e.target.value })}
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white placeholder-on-surface-variant/20 outline-none transition-all"
+                          placeholder="e.g. terminal, hub, psychology"
+                        />
+                      </div>
+                    </div>
+                  </>
                 )}
 
                 {activeTab === 'footer' && (
@@ -1131,6 +1199,8 @@ export default function AdminDashboard() {
                         <p className="text-xs text-on-surface-variant/70 line-clamp-2 max-w-2xl font-sans">
                           {activeTab === 'footer'
                             ? item.url || 'No URL set.'
+                            : activeTab === 'vitals'
+                            ? item.value || 'No value set.'
                             : item.description || item.company || 'No description provided.'}
                         </p>
                       </div>

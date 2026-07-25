@@ -1,6 +1,7 @@
 'use client';
 
 import { timelineData } from '@/data/timeline';
+import { vitalsData } from '@/data/vitals';
 
 const themeConfig = {
   primary: {
@@ -162,27 +163,24 @@ export default function LogsPage() {
               Professional_Vitals
             </h3>
             <div className="space-y-sm">
-              <div className="flex justify-between items-center">
-                <div className="flex items-center gap-sm">
-                  <span className="material-symbols-outlined text-surface-tint text-sm">terminal</span>
-                  <span className="font-body-base text-body-base text-on-surface">Experience Age</span>
-                </div>
-                <span className="font-mono-code text-mono-code text-surface-tint">8.4 YEARS</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <div className="flex items-center gap-sm">
-                  <span className="material-symbols-outlined text-surface-tint text-sm">hub</span>
-                  <span className="font-body-base text-body-base text-on-surface">Project Density</span>
-                </div>
-                <span className="font-mono-code text-mono-code text-surface-tint">HIGH</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <div className="flex items-center gap-sm">
-                  <span className="material-symbols-outlined text-secondary text-sm">psychology</span>
-                  <span className="font-body-base text-body-base text-on-surface">Specialization</span>
-                </div>
-                <span className="font-mono-code text-mono-code text-secondary text-right">DISTRIBUTED_AI</span>
-              </div>
+              {vitalsData.map((vital) => {
+                const accent = vital.theme === 'secondary' ? 'text-secondary' : 'text-surface-tint';
+                return (
+                  <div key={vital.id} className="flex justify-between items-center gap-sm">
+                    <div className="flex items-center gap-sm min-w-0">
+                      <span className={`material-symbols-outlined ${accent} text-sm shrink-0`}>
+                        {vital.icon}
+                      </span>
+                      <span className="font-body-base text-body-base text-on-surface break-words">
+                        {vital.label}
+                      </span>
+                    </div>
+                    <span className={`font-mono-code text-mono-code ${accent} text-right break-words`}>
+                      {vital.value}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </div>
 

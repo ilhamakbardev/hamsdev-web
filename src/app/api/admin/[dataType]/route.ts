@@ -86,6 +86,17 @@ export interface ReportItem {
   page: 'all' | 'home' | 'logs' | 'reports';
 }`,
   },
+  vitals: {
+    filename: 'vitals.ts',
+    variableName: 'vitalsData',
+    interfaces: `export interface VitalItem {
+  id: string;
+  label: string;
+  value: string;
+  icon: string;
+  theme: 'primary' | 'secondary';
+}`,
+  },
 };
 
 // Element type rendered into the generated file's type annotation.
@@ -95,6 +106,7 @@ const ITEM_TYPE: Record<string, string> = {
   reports: 'ReportItem',
   timeline: 'TimelineItem',
   footer: 'FooterLink',
+  vitals: 'VitalItem',
 };
 
 // Helper to parse file content
