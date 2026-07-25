@@ -80,11 +80,11 @@ export default async function ProjectDetailPage({
               SYSTEM_METADATA
             </h4>
             <div className="grid grid-cols-2 gap-md font-mono-code text-mono-code text-xs">
-              <div>
+              <div className="transition-transform duration-200 hover:translate-x-1">
                 <span className="text-outline block mb-1">ARCHITECTURE_PROTOCOL</span>
                 <span className="text-on-surface font-semibold">{project.arch}</span>
               </div>
-              <div>
+              <div className="transition-transform duration-200 hover:translate-x-1">
                 <span className="text-outline block mb-1">CORE_INTEGRATIONS</span>
                 <span className="text-on-surface font-semibold">{project.core}</span>
               </div>
@@ -99,7 +99,7 @@ export default async function ProjectDetailPage({
               <div className={`inline-flex px-2 py-1 rounded-full ${themeBgClass} border ${themeBorderClass} font-mono-label text-[10px] ${themeAccentClass}`}>
                 PROJECT_NODE: {project.id.toUpperCase()}
               </div>
-              <h1 className="font-display-lg text-headline-lg md:text-display-lg text-on-background font-bold tracking-tight">
+              <h1 className="font-display-lg text-display-lg-mobile md:text-display-lg text-on-background font-bold tracking-tight break-words">
                 {project.title}
               </h1>
             </div>
@@ -131,9 +131,9 @@ export default async function ProjectDetailPage({
 
             <div className="flex flex-wrap gap-xs pt-md">
               {project.tags.map((tag) => (
-                <span 
-                  key={tag} 
-                  className={`px-3 py-1 rounded-full ${themeBgClass} border ${themeBorderClass} font-mono-label text-[10px] ${themeAccentClass}`}
+                <span
+                  key={tag}
+                  className={`chip-hover cursor-default px-3 py-1 rounded-full ${themeBgClass} border ${themeBorderClass} font-mono-label text-[10px] ${themeAccentClass}`}
                 >
                   {tag}
                 </span>
@@ -142,15 +142,15 @@ export default async function ProjectDetailPage({
           </div>
 
           <div className="pt-xl flex flex-col sm:flex-row gap-md w-full">
-            <Link 
-              href="/#handshake" 
-              className={`block w-full sm:inline-block sm:w-auto px-lg py-md text-center bg-gradient-to-r ${isPrimary ? 'from-primary-container to-secondary' : 'from-secondary to-tertiary'} text-on-primary font-headline-md text-body-base rounded-lg hover:scale-105 transition-transform neural-glow font-bold cursor-pointer`}
+            <Link
+              href="/#handshake"
+              className={`block w-full sm:inline-block sm:w-auto px-lg py-md text-center bg-gradient-to-r ${isPrimary ? 'from-primary-container to-secondary' : 'from-secondary to-tertiary'} text-on-primary font-headline-md text-body-base rounded-lg hover:scale-105 active:scale-95 transition-transform neural-glow font-bold cursor-pointer`}
             >
               DISCUSS_PROJECT
             </Link>
-            <Link 
-              href="/#portfolio" 
-              className="block w-full sm:inline-block sm:w-auto px-lg py-md text-center border border-white/10 text-on-surface font-headline-md text-body-base rounded-lg hover:bg-white/5 transition-colors font-bold cursor-pointer"
+            <Link
+              href="/#portfolio"
+              className="block w-full sm:inline-block sm:w-auto px-lg py-md text-center border border-white/10 text-on-surface font-headline-md text-body-base rounded-lg hover:bg-white/5 hover:scale-105 active:scale-95 transition-all font-bold cursor-pointer"
             >
               BACK_TO_GRID
             </Link>

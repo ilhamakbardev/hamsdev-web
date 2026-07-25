@@ -51,6 +51,16 @@ export default function HomePage() {
         {/* ThreeJS Web Component Animation */}
         <NeuralCoreCanvas />
 
+        {/* Legibility scrim: dims the neural core directly behind the hero copy
+            while leaving the outer glow of the sphere visible. */}
+        <div
+          className="absolute inset-0 z-0 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(ellipse 75% 50% at 50% 50%, rgba(10,10,20,0.88) 0%, rgba(10,10,20,0.7) 40%, rgba(10,10,20,0) 78%)',
+          }}
+        />
+
         <div className="relative z-10 text-center max-w-5xl space-y-md">
           <div className="inline-flex items-center gap-sm px-4 py-1 rounded-full border border-primary/20 bg-primary/5 mb-md backdrop-blur-sm">
             <span className="w-2 h-2 rounded-full bg-primary-container animate-pulse active-tab-indicator"></span>
@@ -59,32 +69,30 @@ export default function HomePage() {
             </span>
           </div>
 
-          <h1 className="font-display-lg text-[6vw] xs:text-[5vw] sm:text-3xl md:text-display-lg text-primary leading-tight drop-shadow-2xl uppercase">
+          <h1 className="font-display-lg text-[clamp(1rem,4.4vw,3rem)] font-extrabold tracking-[-0.02em] text-primary leading-tight drop-shadow-2xl uppercase break-words">
             HELLO, I&apos;M HAMS. <br />
-            <span className="bg-gradient-to-r from-[#00dbe9] via-[#fe00fe] to-[#00dbe9] bg-clip-text text-transparent font-extrabold whitespace-nowrap">
+            <span className="bg-gradient-to-r from-[#00dbe9] via-[#fe00fe] to-[#00dbe9] bg-clip-text text-transparent font-extrabold">
               FROM_PIXELS_TO_PROBABILITY:
             </span>
           </h1>
 
-          <p className="text-on-surface-variant max-w-2xl mx-auto font-body-base text-body-base opacity-80 leading-relaxed drop-shadow-md">
-            Evolving from a seasoned <strong>Frontend Developer</strong> to a specialized <strong>AI Engineer</strong>. 
+          <p className="text-on-surface max-w-2xl mx-auto font-body-base text-body-base leading-relaxed [text-shadow:0_2px_10px_rgba(10,10,20,0.95)]">
+            Evolving from a seasoned <strong className="text-primary">Frontend Developer</strong> to a specialized <strong className="text-primary">AI Engineer</strong>.
             I specialize in building high-performance neural interfaces and bridging the gap between complex cognitive models and pixel-perfect execution. 
             My workflow executes at the intersection of logical inference and creative UI engineering.
           </p>
 
-          <div className="pt-lg flex flex-col sm:flex-row gap-md justify-center items-center w-full max-w-md mx-auto">
-            <a 
-              href="#handshake" 
-              className="flex items-center justify-center px-6 py-3 bg-gradient-to-r from-[#00dbe9] to-[#fe00fe] text-white font-bold rounded-lg hover:scale-105 transition-transform shadow-[0_0_20px_rgba(0,219,233,0.3)]"
-              style={{ width: '100%', minWidth: '280px', maxWidth: '320px', boxSizing: 'border-box' }}
+          <div className="pt-lg flex flex-col sm:flex-row gap-md justify-center items-center w-full max-w-[22rem] sm:max-w-[42rem] mx-auto">
+            <a
+              href="#handshake"
+              className="flex items-center justify-center w-full max-w-[320px] px-6 py-3 bg-gradient-to-r from-[#00dbe9] to-[#fe00fe] text-white font-bold rounded-lg hover:scale-105 active:scale-95 transition-transform shadow-[0_0_20px_rgba(0,219,233,0.3)]"
             >
               CONTACT_UPLINK
             </a>
-            <a 
+            <a
               href="/Muhammad_Ilham_Akbar_CV.pdf"
               download="Muhammad_Ilham_Akbar_CV.pdf"
-              className="flex items-center justify-center px-6 py-3 border border-[#00dbe9]/30 backdrop-blur-md text-[#00dbe9] font-bold rounded-lg hover:bg-[#00dbe9]/10 transition-colors"
-              style={{ width: '100%', minWidth: '280px', maxWidth: '320px', boxSizing: 'border-box' }}
+              className="flex items-center justify-center w-full max-w-[320px] px-6 py-3 border border-[#00dbe9]/30 backdrop-blur-md text-[#00dbe9] font-bold rounded-lg hover:bg-[#00dbe9]/10 hover:scale-105 active:scale-95 transition-all"
             >
               DOWNLOAD_CV.bin
             </a>
@@ -140,7 +148,7 @@ export default function HomePage() {
                     <p className="text-on-surface-variant font-mono-code text-mono-code text-xs uppercase opacity-90">{item.company}</p>
                     <p className="text-outline font-mono-code text-mono-code text-xs">{item.period}</p>
                   </div>
-                  <div className={`relative z-10 w-4 h-4 rounded-full ${themeClasses.dot} neural-glow border-4 border-[#0A0A14] hidden md:block`}></div>
+                  <div className={`relative z-10 w-4 h-4 rounded-full ${themeClasses.dot} neural-glow border-4 border-[#0A0A14] hidden md:block transition-transform duration-300 group-hover:scale-125`}></div>
                   <div className={`w-full md:w-1/2 glass-pane p-md rounded-xl ${themeClasses.border} transition-all`}>
                     <div className="md:hidden mb-sm">
                       <h4 className={`font-headline-md ${themeClasses.text} font-bold`}>{item.role}</h4>
@@ -152,7 +160,7 @@ export default function HomePage() {
                     </p>
                     <div className="flex flex-wrap gap-xs">
                       {item.tags.map((tag) => (
-                        <span key={tag} className={`px-2 py-0.5 rounded-full ${themeClasses.tagBg} text-[10px] font-mono-label`}>
+                        <span key={tag} className={`chip-hover cursor-default px-2 py-0.5 rounded-full ${themeClasses.tagBg} text-[10px] font-mono-label`}>
                           {tag}
                         </span>
                       ))}
@@ -164,12 +172,12 @@ export default function HomePage() {
           </div>
 
           <div className="mt-xl flex justify-center relative z-10">
-            <Link 
+            <Link
               href="/logs"
-              className="px-lg py-md border border-primary/30 hover:border-primary bg-primary/5 text-primary font-mono-label text-xs font-bold rounded-lg hover:scale-105 transition-all duration-300 flex items-center gap-sm cursor-pointer neural-glow"
+              className="group/btn px-lg py-md border border-primary/30 hover:border-primary bg-primary/5 text-primary font-mono-label text-xs font-bold rounded-lg hover:scale-105 active:scale-95 transition-all duration-300 flex items-center gap-sm cursor-pointer neural-glow"
             >
               VIEW_FULL_EXECUTION_LOGS
-              <span className="material-symbols-outlined text-base">terminal</span>
+              <span className="material-symbols-outlined text-base transition-transform duration-300 group-hover/btn:translate-x-1">terminal</span>
             </Link>
           </div>
         </div>
@@ -186,7 +194,7 @@ export default function HomePage() {
               STACK_ARCHITECTURE
             </h3>
           </div>
-          <p className="text-on-surface-variant font-mono-code text-mono-code max-w-md opacity-70 hidden lg:block">
+          <p className="text-on-surface-variant font-mono-code text-mono-code max-w-[28rem] opacity-70 hidden lg:block">
             A multi-layered ecosystem optimized for high-performance AI integration.
           </p>
         </div>
@@ -244,7 +252,7 @@ export default function HomePage() {
                     hoveredCard === 'intelligence' ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-4'
                   }`}>
                     {item.skills.map((skill) => (
-                      <div key={skill} className="p-sm glass-pane rounded-lg border-white/5 flex flex-col items-center gap-xs">
+                      <div key={skill} className="chip-hover cursor-default p-sm glass-pane rounded-lg border-white/5 flex flex-col items-center gap-xs">
                         <span className="font-mono-label text-[10px] sm:text-mono-label text-on-surface text-center break-words">
                           {skill}
                         </span>
@@ -256,9 +264,9 @@ export default function HomePage() {
                     hoveredCard === 'intelligence' ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1'
                   }`}>
                     {item.skills.map((skill) => (
-                      <li key={skill} className="flex items-center gap-sm">
-                        <span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0"></span>
-                        <span className="break-words">{skill}</span>
+                      <li key={skill} className="group/skill flex items-center gap-sm transition-transform duration-200 hover:translate-x-1">
+                        <span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0 transition-transform duration-200 group-hover/skill:scale-150"></span>
+                        <span className="break-words group-hover/skill:text-secondary transition-colors duration-200">{skill}</span>
                       </li>
                     ))}
                   </ul>
@@ -346,7 +354,7 @@ export default function HomePage() {
                         <h3 className={`font-headline-md text-on-surface ${hoverColor} transition-colors font-bold`}>
                           {project.title}
                         </h3>
-                        <span className={`material-symbols-outlined ${accentColor}`}>north_east</span>
+                        <span className={`material-symbols-outlined ${accentColor} transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1`}>north_east</span>
                       </div>
                       <p className="text-on-surface-variant text-body-sm opacity-80 mt-sm">
                         {project.description}
@@ -383,7 +391,7 @@ export default function HomePage() {
                   </label>
                   <input 
                     id="name"
-                    className="w-full bg-surface-container-low/50 border border-outline-variant/40 rounded-lg px-md py-md font-mono-code text-mono-code text-primary focus:ring-2 focus:ring-primary-container focus:border-transparent transition-all outline-none" 
+                    className="w-full bg-surface-container-low/50 border border-outline-variant/40 rounded-lg px-md py-md font-mono-code text-mono-code text-primary hover:border-primary/40 focus:ring-2 focus:ring-primary-container focus:border-transparent transition-all outline-none" 
                     placeholder="ENTER_YOUR_NAME" 
                     type="text"
                     required
@@ -398,7 +406,7 @@ export default function HomePage() {
                   </label>
                   <input 
                     id="email"
-                    className="w-full bg-surface-container-low/50 border border-outline-variant/40 rounded-lg px-md py-md font-mono-code text-mono-code text-primary focus:ring-2 focus:ring-primary-container focus:border-transparent transition-all outline-none" 
+                    className="w-full bg-surface-container-low/50 border border-outline-variant/40 rounded-lg px-md py-md font-mono-code text-mono-code text-primary hover:border-primary/40 focus:ring-2 focus:ring-primary-container focus:border-transparent transition-all outline-none" 
                     placeholder="ENTER_EMAIL_FOR_UPLINK" 
                     type="email"
                     required
@@ -416,7 +424,7 @@ export default function HomePage() {
                 <textarea 
                   id="message"
                   rows={4}
-                  className="w-full bg-surface-container-low/50 border border-outline-variant/40 rounded-lg px-md py-md font-mono-code text-mono-code text-primary focus:ring-2 focus:ring-primary-container focus:border-transparent transition-all outline-none resize-none" 
+                  className="w-full bg-surface-container-low/50 border border-outline-variant/40 rounded-lg px-md py-md font-mono-code text-mono-code text-primary hover:border-primary/40 focus:ring-2 focus:ring-primary-container focus:border-transparent transition-all outline-none resize-none" 
                   placeholder="TRANSMIT_COLLABORATION_DETAILS_AND_PROJECT_SCOPE..." 
                   required
                   value={message}
@@ -426,10 +434,10 @@ export default function HomePage() {
               </div>
 
               <div className="flex justify-center pt-sm">
-                <button 
+                <button
                   type="submit"
                   disabled={status === 'sending' || status === 'success'}
-                  className="w-full md:w-auto px-xl py-md bg-primary-container text-on-primary-container font-headline-md text-body-base rounded-lg font-bold neural-glow hover:scale-105 transition-transform flex items-center justify-center gap-sm cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+                  className="w-full md:w-auto px-xl py-md bg-primary-container text-on-primary-container font-headline-md text-body-base rounded-lg font-bold neural-glow hover:scale-105 active:scale-95 transition-transform flex items-center justify-center gap-sm cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
                 >
                   {status === 'idle' && (
                     <>

@@ -104,9 +104,9 @@ export default function LogsPage() {
                           </h4>
                           <div className="flex flex-wrap gap-xs">
                             {item.tags.map((tag) => (
-                              <span 
-                                key={tag} 
-                                className={`px-xs py-1 rounded ${theme.accentBg} ${theme.accentText} font-mono-label text-[10px] border ${theme.accentBorder} uppercase`}
+                              <span
+                                key={tag}
+                                className={`chip-hover cursor-default px-xs py-1 rounded ${theme.accentBg} ${theme.accentText} font-mono-label text-[10px] border ${theme.accentBorder} uppercase`}
                               >
                                 {tag}
                               </span>
@@ -214,7 +214,7 @@ export default function LogsPage() {
                 />
               </div>
             </div>
-            <button className="w-full mt-md py-sm border border-outline-variant/30 font-mono-label text-mono-label text-on-surface-variant hover:bg-white/5 transition-all rounded cursor-pointer">
+            <button className="w-full mt-md py-sm border border-outline-variant/30 font-mono-label text-mono-label text-on-surface-variant hover:bg-white/5 hover:border-primary/40 hover:text-primary active:scale-95 transition-all rounded cursor-pointer">
               VIEW_COMPLETE_GITHUB
             </button>
           </div>

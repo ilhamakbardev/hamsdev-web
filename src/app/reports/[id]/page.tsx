@@ -132,15 +132,15 @@ export default async function ReportDetailPage({
 
         {/* Footer Actions */}
         <div className="pt-xl border-t border-white/5 flex flex-col sm:flex-row gap-md w-full justify-between items-center">
-          <Link 
-            href="/reports" 
-            className="block w-full sm:inline-block sm:w-auto px-lg py-md text-center border border-white/10 text-on-surface font-headline-md text-body-base rounded-lg hover:bg-white/5 transition-colors font-bold cursor-pointer"
+          <Link
+            href="/reports"
+            className="block w-full sm:inline-block sm:w-auto px-lg py-md text-center border border-white/10 text-on-surface font-headline-md text-body-base rounded-lg hover:bg-white/5 hover:scale-105 active:scale-95 transition-all font-bold cursor-pointer"
           >
             RETURN_TO_REPORTS
           </Link>
-          <Link 
-            href="/#handshake" 
-            className={`block w-full sm:inline-block sm:w-auto px-lg py-md text-center bg-gradient-to-r ${isPrimary ? 'from-primary-container to-secondary' : 'from-secondary to-tertiary'} text-on-primary font-headline-md text-body-base rounded-lg hover:scale-105 transition-transform neural-glow font-bold cursor-pointer`}
+          <Link
+            href="/#handshake"
+            className={`block w-full sm:inline-block sm:w-auto px-lg py-md text-center bg-gradient-to-r ${isPrimary ? 'from-primary-container to-secondary' : 'from-secondary to-tertiary'} text-on-primary font-headline-md text-body-base rounded-lg hover:scale-105 active:scale-95 transition-transform neural-glow font-bold cursor-pointer`}
           >
             DISCUSS_RESEARCH
           </Link>

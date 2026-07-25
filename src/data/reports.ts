@@ -31,7 +31,7 @@ export const reportsData: ReportItem[] = [
     "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuB2mW5thV3YlZXAMwda5dNpIip4EWyXqfqnbcXIk2GRxAviTm2iBy8i-e_8hXiDrQqXZFDit5zWqoPELJOqSPq05yeIyIr8522IEgtOgib3q2V5tWjXeXlxf2_8v_mssqGfvdtaojAnYyS_Aw1NJ6JejejFrjF_iBQtq5mBqQOcxhfZMWePiLcSEY_MS4jw64PHahDGMqtS-zmOqFEWOTd0gzD8z5HVCxsWVsKsTpUTXaGAzVNecfID",
     "theme": "primary",
     "featured": true,
-    "author": "JD, AL",
+    "author": "Hams",
     "sections": [
       {
         "title": "1. Sparse MoE Topology",

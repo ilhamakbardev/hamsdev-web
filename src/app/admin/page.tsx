@@ -2,11 +2,13 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTodayISO } from '@/lib/useClientDate';
 
 type DataType = 'capabilities' | 'portfolio' | 'reports' | 'timeline';
 
 export default function AdminDashboard() {
   const router = useRouter();
+  const todayISO = useTodayISO();
   const [authorized, setAuthorized] = useState(false);
   const [checking, setChecking] = useState(true);
   const [activeTab, setActiveTab] = useState<DataType>('capabilities');
@@ -309,7 +311,7 @@ export default function AdminDashboard() {
         <main className="flex-1 flex flex-col p-8 overflow-y-auto relative">
           {message && (
             <div
-              className={`fixed top-24 right-8 z-50 p-4 rounded-lg shadow-[0_10px_50px_rgba(0,0,0,0.5)] border min-w-[320px] md:min-w-[380px] max-w-lg backdrop-blur-md animate-in fade-in slide-in-from-top-4 duration-300 ${
+              className={`fixed top-24 right-8 z-50 p-4 rounded-lg shadow-[0_10px_50px_rgba(0,0,0,0.5)] border min-w-[320px] md:min-w-[380px] max-w-[32rem] backdrop-blur-md animate-in fade-in slide-in-from-top-4 duration-300 ${
                 message.type === 'success'
                   ? 'bg-green-500/15 border-green-500/30 text-green-400'
                   : 'bg-red-500/15 border-red-500/30 text-red-400'
@@ -635,7 +637,7 @@ export default function AdminDashboard() {
                           value={editingItem.date || ''}
                           onChange={(e) => setEditingItem({ ...editingItem, date: e.target.value })}
                           className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
-                          placeholder="e.g. 2026-07-24"
+                          placeholder={`e.g. ${todayISO}`}
                         />
                       </div>
                     </div>

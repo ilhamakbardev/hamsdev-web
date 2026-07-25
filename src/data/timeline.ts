@@ -26,18 +26,18 @@ export const timelineData: TimelineItem[] = [
     "theme": "primary",
     "status": "[CURRENT]",
     "coreObjectives": [
-      "Lead development and integration of custom RAG pipelines for enterprise-level automation.",
+      "Build and integrate custom RAG pipelines for enterprise-level automation.",
       "Fine-tune open-source LLMs (Llama 3, Mistral) on proprietary industry datasets to improve domain accuracy.",
       "Bridge Python-based neural inference backends with highly responsive and interactive Next.js dashboards."
     ],
-    "systemImpact": "- Latency reduction: 320ms → 45ms\n- Model accuracy: +14.2% validation score\n- System reliability: 99.98% runtime uptime"
+    "systemImpact": ""
   },
   {
     "id": "ai-engineer",
     "role": "AI ENGINEER",
     "company": "Synapsis.id",
     "period": "2025 - PRESENT",
-    "description": "Developing and deploying AI solutions across Computer Vision, and Large Language Model (LLM) applications, delivering end-to-end solutions from research and development to production.",
+    "description": "Implementing AI solutions across Computer Vision and Large Language Model (LLM) applications, delivering assigned features from experimentation through to production.",
     "tags": [
       "PyTorch",
       "Object Detection",
@@ -46,11 +46,11 @@ export const timelineData: TimelineItem[] = [
     "theme": "secondary",
     "status": "[ARCHIVED]",
     "coreObjectives": [
-      "Architect highly scalable cloud-native microservices to coordinate real-time model inference.",
-      "Optimize high-throughput TypeScript backends built on Node.js to handle bursty traffic patterns.",
-      "Implement structured state machines and custom caching layers in data observation dashboards."
+      "Implement IoT services for real-time or batch model inference.",
+      "Optimize inference pipeline and backend services to meet throughput under bursty traffic.",
+      "Implement structured, scalable, efficient, and maintainable services for AI applications."
     ],
-    "systemImpact": "- Pod startup speed: +35% faster container spawning\n- Compute cost reduction: 28% via active resource autoscaling\n- Core API throughput: 15,000 requests/sec"
+    "systemImpact": "Initiate and implement centralized Raspberry Pi Device Management and connectivity for AI teams"
   },
   {
     "id": "frontend-engineer",
@@ -66,10 +66,10 @@ export const timelineData: TimelineItem[] = [
     "theme": "tertiary",
     "status": "[HISTORY]",
     "coreObjectives": [
-      "Own end-to-end product development of customer-facing dashboards and reporting consoles.",
-      "Implement state-management patterns using Redux Toolkit to sync multiple high-frequency data feeds.",
-      "Integrate PostgreSQL relational tables and optimize client-side query performance."
+      "Build interactive web applications using modern JavaScript frameworks, component-based architectures. Focused on performance, accessibility, and maintainable code",
+      "Implement state-management patterns using Zustand or Redux Toolkit to sync multiple high-frequency data feeds.",
+      "Integrate APIs and optimize server-side or client-side query performance."
     ],
-    "systemImpact": "- First Contentful Paint: -400ms improvement\n- Client retention: +8.5% QoQ via improved analytics UX\n- Debugging overhead: 25% decrease via TypeScript migration"
+    "systemImpact": ""
   }
 ];

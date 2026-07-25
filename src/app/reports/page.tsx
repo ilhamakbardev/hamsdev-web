@@ -75,9 +75,9 @@ export default function ReportsPage() {
               {featuredReport.description}
             </p>
             <div className="flex items-center gap-lg pt-base">
-              <Link 
+              <Link
                 href={`/reports/${featuredReport.id}`}
-                className="px-lg py-md bg-white/5 hover:bg-white/10 border border-white/20 rounded font-mono-label text-[12px] uppercase tracking-widest transition-all group-hover:border-surface-tint cursor-pointer font-bold"
+                className="px-lg py-md bg-white/5 hover:bg-white/10 border border-white/20 rounded font-mono-label text-[12px] uppercase tracking-widest transition-all hover:scale-105 active:scale-95 group-hover:border-surface-tint cursor-pointer font-bold"
               >
                 READ FULL REPORT
               </Link>
@@ -126,7 +126,7 @@ export default function ReportsPage() {
                     </p>
                   </div>
                   <Link 
-                    className={`inline-flex items-center gap-xs font-mono-label text-[11px] ${accentText} uppercase tracking-widest hover:gap-sm transition-all cursor-pointer`} 
+                    className={`inline-flex items-center gap-xs font-mono-label text-[11px] ${accentText} uppercase tracking-widest hover:gap-sm active:scale-95 transition-all cursor-pointer`} 
                     href={`/reports/${report.id}`}
                   >
                     CONTINUE READING <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
@@ -140,7 +140,7 @@ export default function ReportsPage() {
             <article key={report.id} className="glass-pane rounded-xl p-md flex flex-col h-full group justify-between">
               <div>
                 <div className="mb-md flex justify-between items-start">
-                  <div className={`p-base rounded-lg ${accentBg} border ${accentBorder}`}>
+                  <div className={`p-base rounded-lg ${accentBg} border ${accentBorder} transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6`}>
                     <span className={`material-symbols-outlined ${accentText}`}>{report.icon}</span>
                   </div>
                   <span className="px-sm py-1 bg-surface-container-highest border border-outline-variant/30 text-outline font-mono-label text-[10px] rounded uppercase">
@@ -162,7 +162,7 @@ export default function ReportsPage() {
               </div>
               <div className="pt-md border-t border-outline-variant/20 flex items-center justify-between mt-md">
                 <Link 
-                  className={`inline-flex items-center gap-xs font-mono-label text-[11px] ${accentText} uppercase tracking-widest hover:gap-sm transition-all cursor-pointer`}
+                  className={`inline-flex items-center gap-xs font-mono-label text-[11px] ${accentText} uppercase tracking-widest hover:gap-sm active:scale-95 transition-all cursor-pointer`}
                   href={`/reports/${report.id}`}
                 >
                   CONTINUE READING <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
@@ -187,19 +187,19 @@ export default function ReportsPage() {
           </p>
         </div>
         <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row w-full md:w-auto gap-base">
-          <input 
-            className="w-full md:w-80 bg-surface-container-lowest border border-outline-variant/30 text-mono-code text-sm rounded px-md py-md focus:ring-surface-tint focus:border-surface-tint outline-none text-primary" 
-            placeholder="KERNEL_ENDPOINT@MAIL.SYS" 
+          <input
+            className="w-full md:w-80 bg-surface-container-lowest border border-outline-variant/30 text-mono-code text-sm rounded px-md py-md hover:border-surface-tint/50 focus:ring-surface-tint focus:border-surface-tint outline-none text-primary transition-colors"
+            placeholder="KERNEL_ENDPOINT@MAIL.SYS"
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             disabled={subStatus === 'subscribing' || subStatus === 'success'}
           />
-          <button 
+          <button
             type="submit"
             disabled={subStatus === 'subscribing' || subStatus === 'success'}
-            className="w-full sm:w-auto px-md sm:px-lg py-md bg-surface-tint text-on-primary font-bold text-mono-label uppercase tracking-widest rounded hover:shadow-[0_0_20px_rgba(0,219,233,0.4)] transition-all cursor-pointer disabled:opacity-50"
+            className="w-full sm:w-auto px-md sm:px-lg py-md bg-surface-tint text-on-primary font-bold text-mono-label uppercase tracking-widest rounded hover:shadow-[0_0_20px_rgba(0,219,233,0.4)] hover:scale-105 active:scale-95 transition-all cursor-pointer disabled:opacity-50 disabled:hover:scale-100"
           >
             {subStatus === 'idle' && 'SUBSCRIBE'}
             {subStatus === 'subscribing' && 'SUBSCRIBING...'}
