@@ -80,7 +80,7 @@ export default async function ReportDetailPage({
             <span>{report.date}</span>
             <span>{report.readTime}</span>
           </div>
-          <h1 className="font-display-lg text-display-lg-mobile md:text-4xl text-white font-extrabold tracking-tight leading-tight">
+          <h1 className="font-display-lg text-display-lg-mobile md:text-4xl text-white font-extrabold tracking-tight leading-tight break-words">
             {report.title}
           </h1>
           <div className="flex items-center gap-sm pt-sm border-b border-white/5 pb-md">

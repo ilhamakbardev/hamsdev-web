@@ -43,7 +43,7 @@ export default function ReportsPage() {
             INTELLIGENCE_REPORTS_v2.4
           </p>
         </div>
-        <h1 className="font-display-lg text-display-lg-mobile md:text-display-lg font-extrabold tracking-tighter uppercase text-on-background">
+        <h1 className="font-display-lg text-display-lg-mobile md:text-display-lg font-extrabold tracking-tighter uppercase text-on-background break-words">
           RESEARCH<span className="text-surface-tint">&amp;</span>INSIGHTS
         </h1>
       </header>
@@ -68,7 +68,7 @@ export default function ReportsPage() {
               <span className="text-outline">{featuredReport.date}</span>
               <span className="text-outline">{featuredReport.readTime}</span>
             </div>
-            <h2 className="font-display-lg text-display-lg-mobile md:text-4xl text-white glow-cyan leading-tight font-bold">
+            <h2 className="font-display-lg text-display-lg-mobile md:text-4xl text-white glow-cyan leading-tight font-bold break-words">
               {featuredReport.title}
             </h2>
             <p className="text-body-base text-on-surface-variant line-clamp-3">

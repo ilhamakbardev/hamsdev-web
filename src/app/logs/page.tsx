@@ -29,7 +29,7 @@ export default function LogsPage() {
       {/* Hero Section Header */}
       <div className="mb-lg flex flex-col md:flex-row md:items-end justify-between gap-md border-l-4 border-surface-tint pl-md">
         <div>
-          <h1 className="font-display-lg text-display-lg-mobile md:text-display-lg text-on-background uppercase font-bold">
+          <h1 className="font-display-lg heading-fluid text-on-background uppercase break-words">
             Work_Experience_Log
           </h1>
           <p className="font-mono-code text-mono-code text-outline max-w-2xl mt-sm">
@@ -42,7 +42,7 @@ export default function LogsPage() {
             <span className="relative inline-flex rounded-full h-3 w-3 bg-surface-tint"></span>
           </span>
           <span className="font-mono-label text-mono-label text-surface-tint uppercase">
-            Current_Status: Available_for_Compute
+            Available_for_Compute
           </span>
         </div>
       </div>
@@ -64,12 +64,12 @@ export default function LogsPage() {
                   ></div>
                   <div className="glass-pane rounded-xl p-md glow-hover">
                     <div className="flex flex-wrap justify-between items-start gap-sm mb-sm">
-                      <div className="flex items-center gap-sm">
-                        <span className={`font-mono-code text-mono-code ${theme.accentText}`}>
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-xs sm:gap-sm min-w-0">
+                        <span className={`font-mono-code text-mono-code shrink-0 ${theme.accentText}`}>
                           {item.status}
                         </span>
-                        <div>
-                          <h3 className="font-headline-md text-headline-md text-primary font-bold">
+                        <div className="min-w-0">
+                          <h3 className="font-headline-md text-headline-md text-primary font-bold break-words">
                             {item.role}
                           </h3>
                           <p className="font-mono-label text-mono-label text-on-surface-variant opacity-80">

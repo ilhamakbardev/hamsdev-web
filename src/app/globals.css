@@ -292,6 +292,19 @@ body {
   opacity: 0.5;
 }
 
+/* Display headings hold long unbreakable tokens (WORK_EXPERIENCE_LOG,
+   INITIATE_HANDSHAKE) that browsers will not wrap at underscores, so a fixed
+   32px size overflows narrow screens and gets clipped by overflow-x: hidden.
+   Scale fluidly instead, capping at --text-display-lg (48px) on wide screens.
+   NOTE: this class is unlayered, so it beats Tailwind's `md:text-*` utilities —
+   it must therefore cover the whole range on its own, not be combined with them. */
+.heading-fluid {
+  font-size: clamp(1rem, 6vw, 3rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+}
+
 .glow-cyan {
   text-shadow: 0 0 10px rgba(0, 219, 233, 0.5);
 }

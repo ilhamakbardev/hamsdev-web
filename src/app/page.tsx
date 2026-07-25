@@ -281,7 +281,7 @@ export default function HomePage() {
       <section className="bg-surface-container-lowest/30 relative py-xl" id="portfolio">
         <div className="px-margin-mobile md:px-margin-desktop max-w-7xl mx-auto">
           <div className="mb-xl text-center md:text-left">
-            <h2 className="font-display-lg text-display-lg-mobile md:text-headline-md text-primary mb-sm uppercase font-bold">
+            <h2 className="font-display-lg text-display-lg-mobile md:text-headline-md text-primary mb-sm uppercase font-bold break-words">
               NEURAL_PORTFOLIO
             </h2>
             <p className="font-mono-code text-mono-code text-on-surface-variant">
@@ -376,7 +376,7 @@ export default function HomePage() {
       <section className="px-margin-mobile md:px-margin-desktop py-xl" id="handshake">
         <div className="max-w-5xl mx-auto glass-pane rounded-xl p-md md:p-xl relative overflow-hidden text-center space-y-lg border-primary/20">
           <div className="relative z-10 space-y-md">
-            <h2 className="font-display-lg text-display-lg-mobile md:text-display-lg text-primary tracking-tighter uppercase font-bold">
+            <h2 className="font-display-lg heading-fluid text-primary uppercase break-words">
               INITIATE_HANDSHAKE
             </h2>
             <p className="text-on-surface-variant font-body-base text-body-base max-w-2xl mx-auto opacity-80">
