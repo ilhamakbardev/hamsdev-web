@@ -76,6 +76,25 @@ export interface ReportItem {
   systemImpact: string;
 }`,
   },
+  footer: {
+    filename: 'footer.ts',
+    variableName: 'footerData',
+    interfaces: `export interface FooterLink {
+  id: string;
+  label: string;
+  url: string;
+  page: 'all' | 'home' | 'logs' | 'reports';
+}`,
+  },
+};
+
+// Element type rendered into the generated file's type annotation.
+const ITEM_TYPE: Record<string, string> = {
+  capabilities: 'CapabilityItem',
+  portfolio: 'PortfolioProject',
+  reports: 'ReportItem',
+  timeline: 'TimelineItem',
+  footer: 'FooterLink',
 };
 
 // Helper to parse file content
@@ -118,15 +137,7 @@ function writeDataFile(dataType: string, data: any[]) {
   const filePath = path.join(DATA_DIR, config.filename);
   const fileContent = `${config.interfaces}
 
-export const ${config.variableName}: ${
-    dataType === 'capabilities'
-      ? 'CapabilityItem[]'
-      : dataType === 'portfolio'
-      ? 'PortfolioProject[]'
-      : dataType === 'reports'
-      ? 'ReportItem[]'
-      : 'TimelineItem[]'
-  } = ${JSON.stringify(data, null, 2)};
+export const ${config.variableName}: ${ITEM_TYPE[dataType]}[] = ${JSON.stringify(data, null, 2)};
 `;
 
   fs.writeFileSync(filePath, fileContent, 'utf-8');

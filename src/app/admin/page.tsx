@@ -4,7 +4,10 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTodayISO } from '@/lib/useClientDate';
 
-type DataType = 'capabilities' | 'portfolio' | 'reports' | 'timeline';
+type DataType = 'capabilities' | 'portfolio' | 'reports' | 'timeline' | 'footer';
+
+/** Tabs whose list order is meaningful, so rows can be dragged to reorder. */
+const REORDERABLE: DataType[] = ['timeline', 'footer'];
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -148,26 +151,30 @@ export default function AdminDashboard() {
   const saveItemForm = () => {
     if (!editingItem) return;
 
-    // Validate ID
-    if (!editingItem.id && activeTab !== 'reports') {
-      // reports has id, but just double checking
+    const id = (editingItem.id || '').trim();
+
+    if (!id) {
       alert('ID is required');
       return;
     }
 
+    // IDs are public URL slugs for portfolio/reports and React keys everywhere,
+    // so they must stay unique. Skip the row being edited so re-saving an
+    // unchanged item doesn't collide with itself.
+    const duplicate = data.some((item, i) => item.id === id && i !== editingIndex);
+    if (duplicate) {
+      alert(`Item ID "${id}" is already used by another record. IDs must be unique.`);
+      return;
+    }
+
+    const nextItem = { ...editingItem, id };
     const updatedData = [...data];
     if (editingIndex !== null) {
       // Edit existing
-      updatedData[editingIndex] = editingItem;
+      updatedData[editingIndex] = nextItem;
     } else {
       // Add new
-      // Check if ID is unique
-      const exists = data.some((item) => item.id === editingItem.id);
-      if (exists) {
-        alert('Item ID must be unique');
-        return;
-      }
-      updatedData.push(editingItem);
+      updatedData.push(nextItem);
     }
 
     setData(updatedData);
@@ -233,6 +240,13 @@ export default function AdminDashboard() {
           coreObjectives: [],
           systemImpact: '',
         };
+      case 'footer':
+        return {
+          id: '',
+          label: '',
+          url: '',
+          page: 'all',
+        };
     }
   };
 
@@ -279,7 +293,7 @@ export default function AdminDashboard() {
           <div className="text-[10px] text-on-surface-variant/40 tracking-widest uppercase mb-4 pl-3">
             DATA_SCHEMAS
           </div>
-          {(['capabilities', 'portfolio', 'reports', 'timeline'] as DataType[]).map((tab) => (
+          {(['capabilities', 'portfolio', 'reports', 'timeline', 'footer'] as DataType[]).map((tab) => (
             <button
               key={tab}
               onClick={() => {
@@ -301,6 +315,8 @@ export default function AdminDashboard() {
                   ? 'work'
                   : tab === 'reports'
                   ? 'description'
+                  : tab === 'footer'
+                  ? 'link'
                   : 'timeline'}
               </span>
             </button>
@@ -373,54 +389,130 @@ export default function AdminDashboard() {
                   <div className="flex-1 w-full">
                     <input
                       type="text"
-                      disabled={editingIndex !== null}
                       value={editingItem.id || ''}
                       onChange={(e) => setEditingItem({ ...editingItem, id: e.target.value })}
-                      className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white placeholder-on-surface-variant/20 outline-none transition-all disabled:opacity-50"
+                      className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white placeholder-on-surface-variant/20 outline-none transition-all"
                       placeholder="e.g. cloud-interface"
                     />
+                    {editingIndex !== null && ['portfolio', 'reports'].includes(activeTab) && (
+                      <p className="text-[10px] text-amber-400/80 mt-1.5 flex items-start gap-1">
+                        <span className="material-symbols-outlined text-[12px] leading-none mt-px">warning</span>
+                        <span>
+                          This ID is the public URL: <span className="font-bold">/{activeTab}/{editingItem.id || '…'}</span>
+                          {' '}— renaming it breaks any existing link to the old address.
+                        </span>
+                      </p>
+                    )}
                   </div>
                 </div>
 
                 {/* Title / Role */}
-                <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
-                  <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
-                    <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Title / Role</label>
+                {activeTab !== 'footer' && (
+                  <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                    <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                      <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Title / Role</label>
+                    </div>
+                    <div className="flex-1 w-full">
+                      <input
+                        type="text"
+                        value={editingItem.title || editingItem.role || ''}
+                        onChange={(e) => {
+                          if (activeTab === 'timeline') {
+                            setEditingItem({ ...editingItem, role: e.target.value });
+                          } else {
+                            setEditingItem({ ...editingItem, title: e.target.value });
+                          }
+                        }}
+                        className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
+                        placeholder="Enter title or role"
+                      />
+                    </div>
                   </div>
-                  <div className="flex-1 w-full">
-                    <input
-                      type="text"
-                      value={editingItem.title || editingItem.role || ''}
-                      onChange={(e) => {
-                        if (activeTab === 'timeline') {
-                          setEditingItem({ ...editingItem, role: e.target.value });
-                        } else {
-                          setEditingItem({ ...editingItem, title: e.target.value });
-                        }
-                      }}
-                      className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
-                      placeholder="Enter title or role"
-                    />
-                  </div>
-                </div>
+                )}
 
                 {/* Theme Selector */}
-                <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
-                  <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
-                    <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Theme Option</label>
+                {activeTab !== 'footer' && (
+                  <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                    <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                      <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Theme Option</label>
+                    </div>
+                    <div className="flex-1 w-full">
+                      <select
+                        value={editingItem.theme || 'primary'}
+                        onChange={(e) => setEditingItem({ ...editingItem, theme: e.target.value })}
+                        className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
+                      >
+                        <option value="primary">Primary</option>
+                        <option value="secondary">Secondary</option>
+                        {['portfolio', 'timeline'].includes(activeTab) && <option value="tertiary">Tertiary</option>}
+                      </select>
+                    </div>
                   </div>
-                  <div className="flex-1 w-full">
-                    <select
-                      value={editingItem.theme || 'primary'}
-                      onChange={(e) => setEditingItem({ ...editingItem, theme: e.target.value })}
-                      className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
-                    >
-                      <option value="primary">Primary</option>
-                      <option value="secondary">Secondary</option>
-                      {['portfolio', 'timeline'].includes(activeTab) && <option value="tertiary">Tertiary</option>}
-                    </select>
-                  </div>
-                </div>
+                )}
+
+                {activeTab === 'footer' && (
+                  <>
+                    {/* Menu Name */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Menu Name</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="text"
+                          value={editingItem.label || ''}
+                          onChange={(e) => setEditingItem({ ...editingItem, label: e.target.value })}
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white placeholder-on-surface-variant/20 outline-none transition-all"
+                          placeholder="e.g. GITHUB"
+                        />
+                        <p className="text-[10px] text-on-surface-variant/40 mt-1.5">
+                          Text shown in the footer, exactly as typed.
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* URL Redirect */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">URL Redirect</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="text"
+                          value={editingItem.url || ''}
+                          onChange={(e) => setEditingItem({ ...editingItem, url: e.target.value })}
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white placeholder-on-surface-variant/20 outline-none transition-all"
+                          placeholder="e.g. https://github.com/username"
+                        />
+                        <p className="text-[10px] text-on-surface-variant/40 mt-1.5">
+                          Full URL (https://…) opens in a new tab. Internal paths (/docs, /#handshake) navigate in-app.
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Shown On */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10 last:border-b-0 last:pb-0">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Shown On</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <select
+                          value={editingItem.page || 'all'}
+                          onChange={(e) => setEditingItem({ ...editingItem, page: e.target.value })}
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
+                        >
+                          <option value="all">All pages (shared)</option>
+                          <option value="home">Home only</option>
+                          <option value="logs">Execution Logs only</option>
+                          <option value="reports">Reports only</option>
+                        </select>
+                        <p className="text-[10px] text-on-surface-variant/40 mt-1.5">
+                          Page-specific links are accented differently from the shared ones.
+                        </p>
+                      </div>
+                    </div>
+                  </>
+                )}
 
                 {/* DataType-Specific Fields */}
                 {activeTab === 'capabilities' && (
@@ -1009,15 +1101,15 @@ export default function AdminDashboard() {
                   {data.map((item, index) => (
                     <div
                       key={item.id || index}
-                      draggable={activeTab === 'timeline'}
+                      draggable={REORDERABLE.includes(activeTab)}
                       onDragStart={(e) => handleDragStart(e, index)}
                       onDragOver={(e) => handleDragOver(e, index)}
                       onDragEnd={handleDragEnd}
                       className={`bg-surface/20 border border-outline-variant/10 hover:border-outline-variant/30 rounded-lg p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 transition-all duration-300 shadow-[0_2px_10px_rgba(0,0,0,0.1)] hover:shadow-[0_2px_20px_rgba(0,219,233,0.02)] ${
                         draggedIndex === index ? 'opacity-30 border-dashed border-primary bg-primary/5 scale-[0.98]' : ''
-                      } ${activeTab === 'timeline' ? 'cursor-grab active:cursor-grabbing' : ''}`}
+                      } ${REORDERABLE.includes(activeTab) ? 'cursor-grab active:cursor-grabbing' : ''}`}
                     >
-                      {activeTab === 'timeline' && (
+                      {REORDERABLE.includes(activeTab) && (
                         <div className="text-on-surface-variant/40 hover:text-primary transition-colors cursor-grab select-none shrink-0 self-center hidden md:block pr-2">
                           <span className="material-symbols-outlined select-none pointer-events-none">drag_indicator</span>
                         </div>
@@ -1028,14 +1120,18 @@ export default function AdminDashboard() {
                             {item.id || `idx-${index}`}
                           </span>
                           <span className="text-[10px] uppercase font-bold tracking-wide text-on-surface-variant/60">
-                            Theme: {item.theme}
+                            {activeTab === 'footer'
+                              ? `Shown on: ${item.page === 'all' ? 'All pages' : item.page}`
+                              : `Theme: ${item.theme}`}
                           </span>
                         </div>
                         <h3 className="font-bold text-sm tracking-wide text-white">
-                          {item.title || item.role || 'Untitled'}
+                          {item.label || item.title || item.role || 'Untitled'}
                         </h3>
                         <p className="text-xs text-on-surface-variant/70 line-clamp-2 max-w-2xl font-sans">
-                          {item.description || item.company || 'No description provided.'}
+                          {activeTab === 'footer'
+                            ? item.url || 'No URL set.'
+                            : item.description || item.company || 'No description provided.'}
                         </p>
                       </div>
 
