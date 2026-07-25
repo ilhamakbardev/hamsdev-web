@@ -65,7 +65,7 @@ export default function HomePage() {
           <div className="inline-flex items-center gap-sm px-4 py-1 rounded-full border border-primary/20 bg-primary/5 mb-md backdrop-blur-sm">
             <span className="w-2 h-2 rounded-full bg-primary-container animate-pulse active-tab-indicator"></span>
             <span className="font-mono-label text-mono-label text-primary tracking-widest uppercase">
-              Status: Core_Architecture_Online
+              Core_Architecture_Online
             </span>
           </div>
 
