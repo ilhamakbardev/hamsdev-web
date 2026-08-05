@@ -141,7 +141,29 @@ export default async function ProjectDetailPage({
             </div>
           </div>
 
-          <div className="pt-xl flex flex-col sm:flex-row gap-md w-full">
+          <div className="pt-xl flex flex-col sm:flex-row flex-wrap gap-md w-full">
+            {project.liveUrl && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`inline-flex items-center justify-center gap-xs w-full sm:w-auto px-lg py-md text-center border ${themeBorderClass} ${themeBgClass} ${themeAccentClass} font-headline-md text-body-base rounded-lg hover:scale-105 active:scale-95 transition-transform font-bold cursor-pointer`}
+              >
+                <span className="material-symbols-outlined text-base">open_in_new</span>
+                LAUNCH_LIVE_BUILD
+              </a>
+            )}
+            {project.repoUrl && (
+              <a
+                href={project.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-xs w-full sm:w-auto px-lg py-md text-center border border-white/10 text-on-surface font-headline-md text-body-base rounded-lg hover:bg-white/5 hover:scale-105 active:scale-95 transition-all font-bold cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-base">code</span>
+                VIEW_SOURCE
+              </a>
+            )}
             <Link
               href="/#handshake"
               className={`block w-full sm:inline-block sm:w-auto px-lg py-md text-center bg-gradient-to-r ${isPrimary ? 'from-primary-container to-secondary' : 'from-secondary to-tertiary'} text-on-primary font-headline-md text-body-base rounded-lg hover:scale-105 active:scale-95 transition-transform neural-glow font-bold cursor-pointer`}

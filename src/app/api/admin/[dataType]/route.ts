@@ -34,6 +34,8 @@ const FILE_MAP: Record<string, { filename: string; variableName: string; interfa
   theme: 'primary' | 'secondary' | 'tertiary';
   flagship?: boolean;
   features?: string[];
+  liveUrl?: string;
+  repoUrl?: string;
 }`,
   },
   reports: {

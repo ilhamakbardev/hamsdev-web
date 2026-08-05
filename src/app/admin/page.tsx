@@ -167,7 +167,21 @@ export default function AdminDashboard() {
       return;
     }
 
-    const nextItem = { ...editingItem, id };
+    const nextItem: Record<string, unknown> = { ...editingItem, id };
+
+    // liveUrl/repoUrl are optional in the interface, and the writer serializes
+    // the payload verbatim — so a field left blank must be dropped rather than
+    // written out as an empty string on every record.
+    for (const key of ['liveUrl', 'repoUrl'] as const) {
+      const raw = nextItem[key];
+      const trimmed = typeof raw === 'string' ? raw.trim() : '';
+      if (trimmed) {
+        nextItem[key] = trimmed;
+      } else {
+        delete nextItem[key];
+      }
+    }
+
     const updatedData = [...data];
     if (editingIndex !== null) {
       // Edit existing
@@ -210,6 +224,8 @@ export default function AdminDashboard() {
           theme: 'primary',
           flagship: false,
           features: [],
+          liveUrl: '',
+          repoUrl: '',
         };
       case 'reports':
         return {
@@ -687,6 +703,44 @@ export default function AdminDashboard() {
                           className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
                           placeholder="e.g. /images/project.png"
                         />
+                      </div>
+                    </div>
+
+                    {/* Live Demo URL */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Live Demo URL</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="url"
+                          value={editingItem.liveUrl || ''}
+                          onChange={(e) => setEditingItem({ ...editingItem, liveUrl: e.target.value })}
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white placeholder-on-surface-variant/20 outline-none transition-all"
+                          placeholder="e.g. https://my-project.vercel.app"
+                        />
+                        <p className="text-[10px] text-on-surface-variant/40 mt-1.5">
+                          Optional. Adds a LAUNCH_LIVE_BUILD button on the project detail page. Leave blank to hide it.
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Source Repository URL */}
+                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
+                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Repository URL</label>
+                      </div>
+                      <div className="flex-1 w-full">
+                        <input
+                          type="url"
+                          value={editingItem.repoUrl || ''}
+                          onChange={(e) => setEditingItem({ ...editingItem, repoUrl: e.target.value })}
+                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white placeholder-on-surface-variant/20 outline-none transition-all"
+                          placeholder="e.g. https://github.com/user/repo"
+                        />
+                        <p className="text-[10px] text-on-surface-variant/40 mt-1.5">
+                          Optional. Adds a VIEW_SOURCE button on the project detail page. Leave blank to hide it.
+                        </p>
                       </div>
                     </div>
 
@@ -1192,6 +1246,30 @@ export default function AdminDashboard() {
                               ? `Shown on: ${item.page === 'all' ? 'All pages' : item.page}`
                               : `Theme: ${item.theme}`}
                           </span>
+                          {activeTab === 'portfolio' && item.liveUrl && (
+                            <a
+                              href={item.liveUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title={item.liveUrl}
+                              className="text-[10px] text-primary/80 hover:text-primary flex items-center gap-0.5 uppercase font-bold tracking-wide transition-colors"
+                            >
+                              <span className="material-symbols-outlined text-[12px]">open_in_new</span>
+                              Live
+                            </a>
+                          )}
+                          {activeTab === 'portfolio' && item.repoUrl && (
+                            <a
+                              href={item.repoUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title={item.repoUrl}
+                              className="text-[10px] text-on-surface-variant/60 hover:text-primary flex items-center gap-0.5 uppercase font-bold tracking-wide transition-colors"
+                            >
+                              <span className="material-symbols-outlined text-[12px]">code</span>
+                              Repo
+                            </a>
+                          )}
                         </div>
                         <h3 className="font-bold text-sm tracking-wide text-white">
                           {item.label || item.title || item.role || 'Untitled'}
