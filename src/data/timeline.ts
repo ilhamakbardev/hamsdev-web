@@ -17,7 +17,7 @@ export const timelineData: TimelineItem[] = [
     "role": "FULLSTACK AI ENGINEER",
     "company": "Rantai Usaha Nusantara",
     "period": "2026 - PRESENT",
-    "description": "Developing custom RAG pipelines and fine-tuning LLMs for enterprise applications. Bridging neural backends with fluid Next.js-based dashboards.",
+    "description": "Developing custom RAG pipelines and fine-tuning LLMs for enterprise applications. Bridging neural backends with responsive Next.js dashboards.",
     "tags": [
       "PyTorch",
       "LLM",
@@ -48,7 +48,7 @@ export const timelineData: TimelineItem[] = [
     "coreObjectives": [
       "Implement IoT services for real-time or batch model inference.",
       "Optimize inference pipeline and backend services to meet throughput under bursty traffic.",
-      "Implement structured, scalable, efficient, and maintainable services for AI applications."
+      "Build structured, scalable, and maintainable services for AI applications."
     ],
     "systemImpact": "Initiate and implement centralized Raspberry Pi Device Management and connectivity for AI teams"
   },

@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { reportsData } from '@/data/reports';
+import { reportsData, type ReportItem } from '@/data/reports';
+import { readData } from '@/lib/dataStore';
 import NeuralParticlesCanvas from '@/components/NeuralParticlesCanvas';
+
+export const dynamic = 'force-dynamic';
 
 export async function generateStaticParams() {
   return reportsData.map((report) => ({
@@ -16,7 +19,8 @@ export async function generateMetadata({
   params: Promise<{ id: string }>
 }): Promise<Metadata> {
   const { id } = await params;
-  const report = reportsData.find((r) => r.id === id);
+  const reports = await readData('reports') as ReportItem[];
+  const report = reports.find((r) => r.id === id);
   
   if (!report) {
     return {
@@ -36,7 +40,8 @@ export default async function ReportDetailPage({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params;
-  const report = reportsData.find((r) => r.id === id);
+  const reports = await readData('reports') as ReportItem[];
+  const report = reports.find((r) => r.id === id);
 
   if (!report) {
     notFound();

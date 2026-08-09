@@ -18,7 +18,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "Hamsdev",
-  description: "Evolving from a seasoned Fullstack Developer to a specialized AI Engineer. Evolving neural interfaces at the intersection of logical inference and creative UI engineering.",
+  description: "From Frontend Developer to AI Engineer. Building neural interfaces where logical inference meets creative UI engineering.",
 };
 
 export default function RootLayout({

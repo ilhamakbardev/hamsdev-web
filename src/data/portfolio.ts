@@ -19,7 +19,7 @@ export const portfolioData: PortfolioProject[] = [
     "id": "face-emotion-tracker",
     "title": "Face & Emotion Tracker",
     "description": "Live, real-time facial landmark detection and emotion recognition over webcam, rendered as a face mesh + emotion overlay entirely in the browser.",
-    "longDescription": "Face & Emotion Tracker has no offline pipeline: every frame is captured from getUserMedia and run through face-api.js live, on the visitor's own machine, the moment the page loads. TinyFaceDetector locates faces, a 68-point landmark model traces jaw/eyebrows/eyes/nose/mouth (iBUG 300-W layout), and a 7-class expression classifier scores neutral/happy/sad/angry/fearful/disgusted/surprised. Runs on TensorFlow.js with WebGL acceleration (CPU fallback), model weights pinned in public/models/ so there's zero external CDN dependency at runtime. Ships as a pure static bundle — zero backend, zero API routes.",
+    "longDescription": "Face & Emotion Tracker has no offline pipeline: every frame is captured from getUserMedia and run through face-api.js live, on the visitor's own machine, the moment the page loads. TinyFaceDetector locates faces, a 68-point landmark model traces jaw/eyebrows/eyes/nose/mouth (iBUG 300-W layout), and a 7-class expression classifier scores neutral/happy/sad/angry/fearful/disgusted/surprised. Runs on TensorFlow.js with WebGL acceleration (CPU fallback), model weights pinned in public/models/ so there's zero external CDN dependency at runtime. Ships as a pure static bundle with zero backend and zero API routes.",
     "image": "https://images.unsplash.com/photo-1695902173528-0b15104c4554?w=1200&q=80",
     "arch": "ARCH: TINYFACEDETECTOR + 68-PT LANDMARKS",
     "core": "CORE: FACE-API.JS + TENSORFLOW.JS",
@@ -32,7 +32,7 @@ export const portfolioData: PortfolioProject[] = [
     ],
     "theme": "primary",
     "features": [
-      "Fully client-side inference — no offline precompute step, no server, every frame processed live via getUserMedia + requestAnimationFrame.",
+      "Fully client-side inference with no offline precompute step and no server; every frame is processed live via getUserMedia + requestAnimationFrame.",
       "68-point face mesh (iBUG 300-W) plus dominant-emotion label drawn per frame onto a canvas sized to native video resolution.",
       "Pinned model weights in public/models/ remove any external CDN dependency at runtime; WebGL backend with automatic CPU fallback.",
       "Rolling 20-frame FPS counter and live backend indicator; graceful inline message when camera access or getUserMedia is unavailable."
@@ -57,32 +57,85 @@ export const portfolioData: PortfolioProject[] = [
     "liveUrl": "https://latent-space-explorer-alpha.vercel.app/",
     "repoUrl": "https://github.com/ilhamakbardev/latent-space-explorer",
     "features": [
-      "Single draw call for the whole cloud — a custom GLSL shader handles colour, filtering and selection, so frame cost tracks rasterized pixels rather than point count.",
+      "Single draw call for the whole cloud: a custom GLSL shader handles colour, filtering and selection, so frame cost tracks rasterized pixels rather than point count.",
       "In-browser semantic search: transformers.js embeds the query with the same MiniLM model used offline, and a Web Worker brute-force scans the int8 codes in milliseconds.",
-      "One truncated SVD basis serves double duty — it feeds UMAP and produces the 128-D search codes, so runtime queries land in exactly the same space as the offline corpus.",
+      "One truncated SVD basis serves double duty: it feeds UMAP and produces the 128-D search codes, so runtime queries land in exactly the same space as the offline corpus.",
       "Nearest-neighbour lookup, per-archive filtering from the legend, and a layout that shifts from hover-to-inspect on desktop to tap-and-sheet on mobile."
     ]
   },
   {
-    "id": "synapse-context-manager",
-    "title": "Synapse Context-Manager",
-    "description": "A persistent memory layer for autonomous agents using hybrid vector-relational storage. Designed for multi-session long-term reasoning tasks.",
-    "longDescription": "Synapse Context-Manager provides an intelligent abstraction layer over PostgreSQL and Vector Databases, working as a long-term memory engine for autonomous AI systems. It continuously clusters, prunes, and recalls conversational history to enable persistent context across months of user interactions.",
-    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuCRQ3F4vCWm6PFbsVSl1psZjvu8Y4jo04cAm7u3K6X-09SEHAbTJeTBhm_NeC0GJdefnoLevv6rz2Jr__S7vdfYZY8YRF3E1bEeNjIlkzxsgfsgM-dZaxDDGdxcIAIQ4T4jZDeun2QLbhNvwGiKCvwngxhued8qEzqg1M7OdP38MW2xegc3-F1D_SUsryNT77yniPy4zkcz8oQyhh5LwcxfMOZshVHTFK9fi8ZlbtwEg1C2yzbZ_2XjHQ7dQy-jbo1IOk9l7jauHCA",
-    "arch": "ARCH: RAG PIPELINE v2",
-    "core": "CORE: LANGCHAIN + POSTGRES",
+    "id": "whisper-transcriber",
+    "title": "Whisper In-Browser Transcriber",
+    "description": "OpenAI Whisper (tiny) speech-to-text that runs 100% in the browser, with inference in a Web Worker, zero backend, and zero API keys.",
+    "longDescription": "Whisper In-Browser Transcriber records your voice or takes a dropped audio file and transcribes it with OpenAI Whisper (tiny) entirely on the visitor's own device. Inference runs inside a Web Worker via ONNX Runtime Web, so the UI stays perfectly smooth even while decoding, and the audio never leaves the browser. The int8-quantized onnx-community/whisper-tiny.en model (~39 MB) is fetched once from the Hugging Face Hub and cached for instant reloads. A device/dtype fallback chain walks WebGPU → WASM q8 → WASM fp32 until a session boots. Ships as a pure static SPA with zero backend, zero API routes, and can be deployed anywhere.",
+    "image": "https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=1200&q=80",
+    "arch": "ARCH: WEB WORKER + ONNX RUNTIME",
+    "core": "CORE: TRANSFORMERS.JS + WHISPER-TINY",
     "tags": [
-      "RAG Pipeline",
-      "LangChain",
-      "PostgreSQL",
-      "Autonomous Agents"
+      "React 19",
+      "transformers.js",
+      "ONNX Runtime Web",
+      "WebGPU",
+      "Web Worker"
     ],
     "theme": "primary",
     "flagship": true,
     "features": [
-      "Hierarchical context summarization that avoids hitting LLM window limits.",
-      "Hybrid semantic-relational queries fetching context in under 15ms.",
-      "Active session pruning to optimize indexing database costs."
+      "Off-thread inference: Whisper decodes inside a Web Worker, so the UI stays smooth while model downloads and transcription run in the background.",
+      "Zero backend and zero API keys: recorded or uploaded audio is decoded to 16 kHz mono PCM in the browser and never leaves the device.",
+      "Device/dtype fallback chain WebGPU → WASM q8 → WASM fp32; cross-origin isolation headers enable multi-threaded WASM (SharedArrayBuffer), typically 3-5× faster.",
+      "Live mic waveform capture plus per-segment timestamped transcript streaming, copy and TXT export, with the int8-quantized ~39 MB model cached after the first visit."
+    ]
+  },
+  {
+    "id": "doc-scanner-ocr",
+    "title": "Doc Scanner + OCR",
+    "description": "Snap a photo of any document, correct the perspective, and extract text with Tesseract.js, all in-browser.",
+    "longDescription": "Doc Scanner + OCR takes a photo of a physical document (receipt, letter, book page, ID card) and runs the full pipeline locally: draggable 4-point perspective correction frames the document in real time, a custom 8-DOF perspective transform warps it into a flat rectangular scan, and Tesseract.js v6 runs the OCR engine inside a Web Worker. No image ever leaves the browser, the entire pipeline (warp matrix solve, raster resampling, text recognition) executes on-device. Ships as a pure static SPA.",
+    "image": "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=1200&q=80",
+    "arch": "ARCH: 4-POINT PERSPECTIVE CORRECTION",
+    "core": "CORE: TESSERACT.JS + CANVAS API",
+    "tags": [
+      "React 19",
+      "Tesseract.js",
+      "Canvas API",
+      "Perspective Transform",
+      "Computer Vision"
+    ],
+    "theme": "tertiary",
+    "liveUrl": "https://doc-scanner-ocr.vercel.app/",
+    "repoUrl": "https://github.com/ilhamakbardev/doc-scanner-ocr",
+    "features": [
+      "Full in-browser pipeline: drag-to-frame document corners → 8-DOF perspective warp via Gaussian elimination → Tesseract.js v6 OCR in a Web Worker.",
+      "Interactive corner handles with real-time overlay: dark vignette outside the selection region plus dashed border gives instant visual feedback.",
+      "Custom perspective transform solver: it solves the 8×8 linear system from 4 point correspondences, then inverse-maps every output pixel back to source coordinates.",
+      "Progress tracking during OCR: Tesseract logger feeds a percentage bar, and the recognized text is displayed in a copyable block with one-click TXT download."
+    ]
+  },
+  {
+    "id": "browser-rag",
+    "title": "Browser RAG",
+    "description": "Upload a PDF or document, then chat with a local LLM that retrieves context from your file, embeddings, retrieval, and generation all in the browser.",
+    "longDescription": "Browser RAG implements a full Retrieval-Augmented Generation pipeline that runs entirely on-device. Drop in a PDF (parsed via pdfjs-dist) or text file, and it gets sentence-aware chunked, embedded with MiniLM (all-MiniLM-L6-v2) via transformers.js, and indexed in-memory. When you ask a question, your query is embedded in the same latent space, cosine-similarity retrieves the top-k chunks, and a small GPT-2 model (also running through transformers.js WebGPU/WASM) generates a grounded answer conditioned on that retrieved context. No document text, no query, no embedding ever leaves the browser. Pure static bundle with zero backend and zero API keys.",
+    "image": "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=1200&q=80",
+    "arch": "ARCH: EMBED → RETRIEVE → GENERATE",
+    "core": "CORE: TRANSFORMERS.JS + PDFJS-DIST",
+    "tags": [
+      "React 19",
+      "transformers.js",
+      "RAG",
+      "LLM",
+      "PDF.js",
+      "WebGPU"
+    ],
+    "theme": "secondary",
+    "liveUrl": "https://browser-rag.vercel.app/",
+    "repoUrl": "https://github.com/ilhamakbardev/browser-rag",
+    "features": [
+      "Full RAG pipeline in browser: PDF text extraction (pdfjs-dist) → sentence-aware chunking → MiniLM embedding (384-D, L2-normalized) → in-memory cosine-similarity index.",
+      "Retrieval-augmented generation: top-3 relevant chunks are injected into a prompt template and fed to a local GPT-2 model, so the answer is grounded in your document instead of being hallucinated from model weights.",
+      "Every component runs on-device: embeddings via transformers.js (WebGPU/WASM), PDF parsing via pdfjs-dist, and text generation via transformers.js pipelines, zero data leaves the browser.",
+      "Chat-style interface with collapsible source citations: each assistant response shows which document chunks informed the answer, with expandable snippet previews."
     ]
   }
 ];

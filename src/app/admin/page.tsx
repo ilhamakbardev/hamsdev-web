@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTodayISO } from '@/lib/useClientDate';
 
@@ -8,6 +8,163 @@ type DataType = 'capabilities' | 'portfolio' | 'reports' | 'timeline' | 'footer'
 
 /** Tabs whose list order is meaningful, so rows can be dragged to reorder. */
 const REORDERABLE: DataType[] = ['timeline', 'footer', 'vitals'];
+
+/**
+ * Ordered list editor for string-array fields in the form (features, skills,
+ * tags, coreObjectives). Rows can be added, removed, and dragged to reorder,
+ * replacing the old comma-separated single text input.
+ */
+function ListEditor({
+  label,
+  addLabel,
+  field,
+  editingItem,
+  setEditingItem,
+  draggedIndex,
+  onDragStart,
+  onDragOver,
+  onDragEnd,
+  itemPlaceholder,
+  itemTitle,
+  emptyHint,
+}: {
+  label: string;
+  addLabel: string;
+  field: string;
+  editingItem: Record<string, unknown> | null;
+  setEditingItem: (item: Record<string, unknown> | null) => void;
+  draggedIndex: number | null;
+  onDragStart: (e: React.DragEvent, index: number) => void;
+  onDragOver: (e: React.DragEvent, index: number) => void;
+  onDragEnd: () => void;
+  itemPlaceholder: (index: number) => string;
+  itemTitle: string;
+  emptyHint: string;
+}) {
+  const items: string[] = (editingItem?.[field] as string[] | undefined) || [];
+  const setItems = (next: string[]) => setEditingItem({ ...editingItem, [field]: next });
+
+  // Tracks which row most recently appeared (add) or moved via the arrow
+  // buttons, so the entrance animation replays on that row only, keyed into
+  // the row's key to force a remount without disturbing the other rows (or
+  // their input focus). A monotonic counter (ref) keeps tokens unique even on
+  // rapid successive moves.
+  const [moveToken, setMoveToken] = useState<{ index: number; token: number } | null>(null);
+  const tokenCounter = useRef(0);
+  const nextToken = () => ++tokenCounter.current;
+  const tokenFor = (i: number) => (moveToken && moveToken.index === i ? moveToken.token : 0);
+
+  const addItem = () => {
+    setItems([...items, '']);
+    setMoveToken({ index: items.length, token: nextToken() });
+  };
+
+  const removeItem = (i: number) => {
+    setItems(items.filter((_, idx) => idx !== i));
+    if (moveToken && moveToken.index === i) setMoveToken(null);
+  };
+
+  const moveItem = (i: number, dir: -1 | 1) => {
+    const next = [...items];
+    const target = i + dir;
+    if (target < 0 || target >= next.length) return;
+    [next[i], next[target]] = [next[target], next[i]];
+    setItems(next);
+    setMoveToken({ index: target, token: nextToken() });
+  };
+
+  return (
+    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10 last:border-b-0 last:pb-0">
+      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
+        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">{label}</label>
+      </div>
+      <div className="flex-1 w-full">
+        <div className="flex justify-between items-center mb-4">
+          <span className="text-[10px] text-on-surface-variant/60 uppercase tracking-wider">
+            Ordered list: drag the handle or use ↑ ↓ to adjust position
+          </span>
+          <button
+            type="button"
+            onClick={addItem}
+            className="px-3 py-1.5 bg-[#111122]/60 border border-primary/30 text-primary hover:bg-primary/10 rounded text-[10px] font-bold transition-all cursor-pointer uppercase"
+          >
+            + {addLabel}
+          </button>
+        </div>
+
+        <div className="space-y-2">
+          {items.map((item, i) => (
+            <div
+              key={`${i}-${tokenFor(i)}`}
+              className={`group flex items-center gap-1.5 p-2.5 bg-[#111122]/30 border border-outline-variant/20 rounded transition-all ${
+                draggedIndex === i
+                  ? 'opacity-40 border-dashed border-primary bg-primary/5 animate-list-drag'
+                  : tokenFor(i) !== 0
+                    ? 'animate-list-in'
+                    : ''
+              }`}
+            >
+              {/* Only the handle is draggable, so selecting input text is easy. */}
+              <span
+                draggable
+                onDragStart={(e) => onDragStart(e, i)}
+                onDragOver={(e) => onDragOver(e, i)}
+                onDragEnd={onDragEnd}
+                title="Drag to reorder"
+                aria-label="Drag to reorder this row"
+                className="material-symbols-outlined text-sm text-on-surface-variant/40 group-hover:text-primary transition-colors select-none cursor-grab active:cursor-grabbing touch-none"
+              >
+                drag_indicator
+              </span>
+              <input
+                type="text"
+                value={item}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[i] = e.target.value;
+                  setItems(next);
+                }}
+                className="flex-1 min-w-0 bg-[#0c0c16] border border-outline-variant/20 focus:border-primary rounded px-2.5 py-1.5 text-xs text-white outline-none transition-all"
+                placeholder={itemPlaceholder(i)}
+              />
+              <span className="flex items-center gap-0.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => moveItem(i, -1)}
+                  disabled={i === 0}
+                  className="p-1 rounded text-on-surface-variant/40 hover:text-primary hover:bg-primary/10 disabled:opacity-25 disabled:cursor-not-allowed transition-all cursor-pointer"
+                  title="Move up"
+                >
+                  <span className="material-symbols-outlined text-sm leading-none">arrow_upward</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => moveItem(i, 1)}
+                  disabled={i === items.length - 1}
+                  className="p-1 rounded text-on-surface-variant/40 hover:text-primary hover:bg-primary/10 disabled:opacity-25 disabled:cursor-not-allowed transition-all cursor-pointer"
+                  title="Move down"
+                >
+                  <span className="material-symbols-outlined text-sm leading-none">arrow_downward</span>
+                </button>
+              </span>
+              <button
+                type="button"
+                onClick={() => removeItem(i)}
+                className="text-red-400/70 hover:text-red-300 hover:bg-red-500/10 p-1 rounded transition-all cursor-pointer shrink-0"
+                title={itemTitle}
+              >
+                <span className="material-symbols-outlined text-sm">close</span>
+              </button>
+            </div>
+          ))}
+          {items.length === 0 && (
+            <p className="text-[10px] text-on-surface-variant/40">{emptyHint}</p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -51,6 +208,37 @@ export default function AdminDashboard() {
       handleSaveAll(data);
     }
   };
+
+  // Drag state for the ordered list fields inside the form (features,
+  // skills, tags, coreObjectives). One shared set of handlers covers
+  // every list, keyed by the field name.
+  const [draggedList, setDraggedList] = useState<{ field: string; index: number } | null>(null);
+
+  const handleListDragStart = (field: string, e: React.DragEvent, index: number) => {
+    setDraggedList({ field, index });
+    e.dataTransfer.effectAllowed = 'move';
+  };
+
+  const handleListDragOver = (field: string, e: React.DragEvent, index: number) => {
+    e.preventDefault();
+    if (!editingItem || !draggedList || draggedList.field !== field || draggedList.index === index) return;
+
+    const items = [...((editingItem[field] as string[]) || [])];
+    const dragged = items[draggedList.index];
+    items.splice(draggedList.index, 1);
+    items.splice(index, 0, dragged);
+
+    setDraggedList({ field, index });
+    setEditingItem({ ...editingItem, [field]: items });
+  };
+
+  const handleListDragEnd = () => {
+    setDraggedList(null);
+  };
+
+  // Which row (if any) of the given list is currently being dragged.
+  const draggedIndexFor = (field: string) =>
+    draggedList && draggedList.field === field ? draggedList.index : null;
 
   useEffect(() => {
     // Verify auth session
@@ -170,7 +358,7 @@ export default function AdminDashboard() {
     const nextItem: Record<string, unknown> = { ...editingItem, id };
 
     // liveUrl/repoUrl are optional in the interface, and the writer serializes
-    // the payload verbatim — so a field left blank must be dropped rather than
+    // the payload verbatim, so a field left blank must be dropped rather than
     // written out as an empty string on every record.
     for (const key of ['liveUrl', 'repoUrl'] as const) {
       const raw = nextItem[key];
@@ -179,6 +367,16 @@ export default function AdminDashboard() {
         nextItem[key] = trimmed;
       } else {
         delete nextItem[key];
+      }
+    }
+
+    // List fields are edited as ordered rows; drop rows that were left
+    // blank so empty strings never persist.
+    for (const key of ['features', 'skills', 'tags', 'coreObjectives'] as const) {
+      if (Array.isArray(nextItem[key])) {
+        nextItem[key] = (nextItem[key] as unknown[])
+          .map((f) => (typeof f === 'string' ? f.trim() : f))
+          .filter((f): f is string => typeof f === 'string' && f.length > 0);
       }
     }
 
@@ -425,7 +623,7 @@ export default function AdminDashboard() {
                         <span className="material-symbols-outlined text-[12px] leading-none mt-px">warning</span>
                         <span>
                           This ID is the public URL: <span className="font-bold">/{activeTab}/{editingItem.id || '…'}</span>
-                          {' '}— renaming it breaks any existing link to the old address.
+                          {' '}Renaming it breaks any existing link to the old address.
                         </span>
                       </p>
                     )}
@@ -634,25 +832,20 @@ export default function AdminDashboard() {
                     </div>
 
                     {/* Skills */}
-                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10 last:border-b-0 last:pb-0">
-                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
-                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Skills (Comma Separated)</label>
-                      </div>
-                      <div className="flex-1 w-full">
-                        <input
-                          type="text"
-                          value={editingItem.skills?.join(', ') || ''}
-                          onChange={(e) =>
-                            setEditingItem({
-                              ...editingItem,
-                              skills: e.target.value.split(',').map((s) => s.trim()).filter(Boolean),
-                            })
-                          }
-                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
-                          placeholder="React, TypeScript, CSS"
-                        />
-                      </div>
-                    </div>
+                    <ListEditor
+                      label="Skills"
+                      addLabel="ADD_SKILL"
+                      field="skills"
+                      editingItem={editingItem}
+                      setEditingItem={setEditingItem}
+                      draggedIndex={draggedIndexFor('skills')}
+                      onDragStart={(e, i) => handleListDragStart('skills', e, i)}
+                      onDragOver={(e, i) => handleListDragOver('skills', e, i)}
+                      onDragEnd={handleListDragEnd}
+                      itemPlaceholder={(i) => `Skill ${i + 1}`}
+                      itemTitle="Remove skill"
+                      emptyHint="No skills yet. Click + ADD_SKILL to add one."
+                    />
                   </>
                 )}
 
@@ -795,46 +988,36 @@ export default function AdminDashboard() {
                     </div>
 
                     {/* Tags */}
-                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
-                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
-                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Tags (Comma Separated)</label>
-                      </div>
-                      <div className="flex-1 w-full">
-                        <input
-                          type="text"
-                          value={editingItem.tags?.join(', ') || ''}
-                          onChange={(e) =>
-                            setEditingItem({
-                              ...editingItem,
-                              tags: e.target.value.split(',').map((s) => s.trim()).filter(Boolean),
-                            })
-                          }
-                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
-                          placeholder="AI, Web3, Graphics"
-                        />
-                      </div>
-                    </div>
+                    <ListEditor
+                      label="Tags"
+                      addLabel="ADD_TAG"
+                      field="tags"
+                      editingItem={editingItem}
+                      setEditingItem={setEditingItem}
+                      draggedIndex={draggedIndexFor('tags')}
+                      onDragStart={(e, i) => handleListDragStart('tags', e, i)}
+                      onDragOver={(e, i) => handleListDragOver('tags', e, i)}
+                      onDragEnd={handleListDragEnd}
+                      itemPlaceholder={(i) => `Tag ${i + 1}`}
+                      itemTitle="Remove tag"
+                      emptyHint="No tags yet. Click + ADD_TAG to add one."
+                    />
 
-                    {/* Features */}
-                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10 last:border-b-0 last:pb-0">
-                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
-                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Features / Components</label>
-                      </div>
-                      <div className="flex-1 w-full">
-                        <input
-                          type="text"
-                          value={editingItem.features?.join(', ') || ''}
-                          onChange={(e) =>
-                            setEditingItem({
-                              ...editingItem,
-                              features: e.target.value.split(',').map((s) => s.trim()).filter(Boolean),
-                            })
-                          }
-                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
-                          placeholder="Realtime logs stream, Custom visualizer"
-                        />
-                      </div>
-                    </div>
+                    {/* Features / Components: dynamic list (add / remove / drag to reorder) */}
+                    <ListEditor
+                      label="Features / Components"
+                      addLabel="ADD_FEATURE"
+                      field="features"
+                      editingItem={editingItem}
+                      setEditingItem={setEditingItem}
+                      draggedIndex={draggedIndexFor('features')}
+                      onDragStart={(e, i) => handleListDragStart('features', e, i)}
+                      onDragOver={(e, i) => handleListDragOver('features', e, i)}
+                      onDragEnd={handleListDragEnd}
+                      itemPlaceholder={(i) => `Feature ${i + 1}`}
+                      itemTitle="Remove feature"
+                      emptyHint="No features yet. Click + ADD_FEATURE to add one."
+                    />
                   </>
                 )}
 
@@ -1146,46 +1329,36 @@ export default function AdminDashboard() {
                     </div>
 
                     {/* Tags */}
-                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10">
-                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
-                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Tags (Comma Separated)</label>
-                      </div>
-                      <div className="flex-1 w-full">
-                        <input
-                          type="text"
-                          value={editingItem.tags?.join(', ') || ''}
-                          onChange={(e) =>
-                            setEditingItem({
-                              ...editingItem,
-                              tags: e.target.value.split(',').map((s) => s.trim()).filter(Boolean),
-                            })
-                          }
-                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
-                          placeholder="Next.js, LLMs, PyTorch"
-                        />
-                      </div>
-                    </div>
+                    <ListEditor
+                      label="Tags"
+                      addLabel="ADD_TAG"
+                      field="tags"
+                      editingItem={editingItem}
+                      setEditingItem={setEditingItem}
+                      draggedIndex={draggedIndexFor('tags')}
+                      onDragStart={(e, i) => handleListDragStart('tags', e, i)}
+                      onDragOver={(e, i) => handleListDragOver('tags', e, i)}
+                      onDragEnd={handleListDragEnd}
+                      itemPlaceholder={(i) => `Tag ${i + 1}`}
+                      itemTitle="Remove tag"
+                      emptyHint="No tags yet. Click + ADD_TAG to add one."
+                    />
 
                     {/* Core Objectives */}
-                    <div className="flex flex-col md:flex-row md:items-start gap-2 md:gap-6 pb-5 border-b border-outline-variant/10 last:border-b-0 last:pb-0">
-                      <div className="w-full md:w-1/5 md:shrink-0 md:pt-2">
-                        <label className="text-[10px] text-on-surface-variant/80 tracking-wider uppercase block">Core Objectives</label>
-                      </div>
-                      <div className="flex-1 w-full">
-                        <input
-                          type="text"
-                          value={editingItem.coreObjectives?.join(', ') || ''}
-                          onChange={(e) =>
-                            setEditingItem({
-                              ...editingItem,
-                              coreObjectives: e.target.value.split(',').map((s) => s.trim()).filter(Boolean),
-                            })
-                          }
-                          className="w-full bg-[#111122]/60 border border-outline-variant/30 focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2.5 text-xs text-white outline-none transition-all"
-                          placeholder="Building AI features, Enhancing frontend rendering efficiency"
-                        />
-                      </div>
-                    </div>
+                    <ListEditor
+                      label="Core Objectives"
+                      addLabel="ADD_OBJECTIVE"
+                      field="coreObjectives"
+                      editingItem={editingItem}
+                      setEditingItem={setEditingItem}
+                      draggedIndex={draggedIndexFor('coreObjectives')}
+                      onDragStart={(e, i) => handleListDragStart('coreObjectives', e, i)}
+                      onDragOver={(e, i) => handleListDragOver('coreObjectives', e, i)}
+                      onDragEnd={handleListDragEnd}
+                      itemPlaceholder={(i) => `Objective ${i + 1}`}
+                      itemTitle="Remove objective"
+                      emptyHint="No core objectives yet. Click + ADD_OBJECTIVE to add one."
+                    />
                   </>
                 )}
               </div>

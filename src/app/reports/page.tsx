@@ -1,13 +1,18 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import NeuralParticlesCanvas from '@/components/NeuralParticlesCanvas';
-import { reportsData } from '@/data/reports';
+import { reportsData as seedReportsData, type ReportItem } from '@/data/reports';
 import Link from 'next/link';
 
 export default function ReportsPage() {
   const [email, setEmail] = useState('');
   const [subStatus, setSubStatus] = useState<'idle' | 'subscribing' | 'success'>('idle');
+  const [reportsData, setReportsData] = useState<ReportItem[]>(seedReportsData);
+
+  useEffect(() => {
+    fetch('/api/data/reports').then((r) => r.json()).then(setReportsData).catch(() => {});
+  }, []);
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();

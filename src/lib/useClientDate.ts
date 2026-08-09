@@ -5,7 +5,7 @@ import { useSyncExternalStore } from 'react';
 /**
  * Snapshot taken when the module is evaluated. On the server that is build
  * time (public pages are statically prerendered), so it is only ever used as
- * the pre-hydration value — never as what the visitor ends up reading.
+ * the pre-hydration value, never the value the visitor actually reads.
  */
 const PRERENDER_NOW = new Date();
 
@@ -19,7 +19,7 @@ function toLocalISODate(date: Date): string {
 /**
  * The clock is read on demand rather than pushed, so there is nothing to
  * subscribe to. Snapshots below return primitives, which React compares by
- * value — so repeated reads stay stable and never loop.
+ * value, so repeated reads stay stable and never loop.
  */
 const subscribe = () => () => {};
 

@@ -275,6 +275,28 @@ body {
   animation: dropdown-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* Rows of the admin ListEditor (features / skills / tags / coreObjectives)
+   replay this subtle entrance when added or moved via the arrow buttons;
+   only the affected row is remounted, so focus is preserved elsewhere. */
+@keyframes list-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-list-in {
+  animation: list-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* The row currently being drag-reordered gets a gentle pulse so it reads as
+   "in motion" while sliding between positions. */
+@keyframes list-drag {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+.animate-list-drag {
+  animation: list-drag 0.3s ease-in-out infinite;
+}
+
 .neural-gradient-border {
   position: relative;
 }
@@ -296,7 +318,7 @@ body {
    INITIATE_HANDSHAKE) that browsers will not wrap at underscores, so a fixed
    32px size overflows narrow screens and gets clipped by overflow-x: hidden.
    Scale fluidly instead, capping at --text-display-lg (48px) on wide screens.
-   NOTE: this class is unlayered, so it beats Tailwind's `md:text-*` utilities —
+   NOTE: this class is unlayered, so it beats Tailwind's `md:text-*` utilities.
    it must therefore cover the whole range on its own, not be combined with them. */
 .heading-fluid {
   font-size: clamp(1rem, 6vw, 3rem);

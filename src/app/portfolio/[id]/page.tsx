@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { portfolioData } from '@/data/portfolio';
+import { readData } from '@/lib/dataStore';
+import { portfolioData, type PortfolioProject } from '@/data/portfolio';
+
+export const dynamic = 'force-dynamic';
 
 export async function generateStaticParams() {
   return portfolioData.map((project) => ({
@@ -15,7 +18,8 @@ export async function generateMetadata({
   params: Promise<{ id: string }>
 }): Promise<Metadata> {
   const { id } = await params;
-  const project = portfolioData.find((p) => p.id === id);
+  const projects = await readData('portfolio') as PortfolioProject[];
+  const project = projects.find((p) => p.id === id);
   
   if (!project) {
     return {
@@ -35,7 +39,8 @@ export default async function ProjectDetailPage({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params;
-  const project = portfolioData.find((p) => p.id === id);
+  const projects = await readData('portfolio') as PortfolioProject[];
+  const project = projects.find((p) => p.id === id);
 
   if (!project) {
     notFound();

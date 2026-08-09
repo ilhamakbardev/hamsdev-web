@@ -1,11 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import NeuralCoreCanvas from '@/components/NeuralCoreCanvas';
-import { timelineData } from '@/data/timeline';
-import { capabilitiesData } from '@/data/capabilities';
-import { portfolioData } from '@/data/portfolio';
+import { timelineData as seedTimelineData, type TimelineItem } from '@/data/timeline';
+import { capabilitiesData as seedCapabilitiesData, type CapabilityItem } from '@/data/capabilities';
+import { portfolioData as seedPortfolioData, type PortfolioProject } from '@/data/portfolio';
 
 export default function HomePage() {
   const [name, setName] = useState('');
@@ -13,6 +13,15 @@ export default function HomePage() {
   const [message, setMessage] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'success'>('idle');
   const [hoveredCard, setHoveredCard] = useState<'frontend' | 'intelligence' | null>(null);
+  const [timelineData, setTimelineData] = useState<TimelineItem[]>(seedTimelineData);
+  const [capabilitiesData, setCapabilitiesData] = useState<CapabilityItem[]>(seedCapabilitiesData);
+  const [portfolioData, setPortfolioData] = useState<PortfolioProject[]>(seedPortfolioData);
+
+  useEffect(() => {
+    fetch('/api/data/timeline').then((r) => r.json()).then(setTimelineData).catch(() => {});
+    fetch('/api/data/capabilities').then((r) => r.json()).then(setCapabilitiesData).catch(() => {});
+    fetch('/api/data/portfolio').then((r) => r.json()).then(setPortfolioData).catch(() => {});
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,13 +71,6 @@ export default function HomePage() {
         />
 
         <div className="relative z-10 text-center max-w-5xl space-y-md">
-          <div className="inline-flex items-center gap-sm px-4 py-1 rounded-full border border-primary/20 bg-primary/5 mb-md backdrop-blur-sm">
-            <span className="w-2 h-2 rounded-full bg-primary-container animate-pulse active-tab-indicator"></span>
-            <span className="font-mono-label text-mono-label text-primary tracking-widest uppercase">
-              Core_Architecture_Online
-            </span>
-          </div>
-
           <h1 className="font-display-lg text-[clamp(1rem,4.4vw,3rem)] font-extrabold tracking-[-0.02em] text-primary leading-tight drop-shadow-2xl uppercase break-words">
             HELLO, I&apos;M HAMS. <br />
             <span className="bg-gradient-to-r from-[#00dbe9] via-[#fe00fe] to-[#00dbe9] bg-clip-text text-transparent font-extrabold">
@@ -77,9 +79,9 @@ export default function HomePage() {
           </h1>
 
           <p className="text-on-surface max-w-2xl mx-auto font-body-base text-body-base leading-relaxed [text-shadow:0_2px_10px_rgba(10,10,20,0.95)]">
-            Evolving from a seasoned <strong className="text-primary">Frontend Developer</strong> to a specialized <strong className="text-primary">AI Engineer</strong>.
-            I specialize in building high-performance neural interfaces and bridging the gap between complex cognitive models and pixel-perfect execution. 
-            My workflow executes at the intersection of logical inference and creative UI engineering.
+            I started as a <strong className="text-primary">Frontend Developer</strong> and grew into an <strong className="text-primary">AI Engineer</strong>.
+            I build high-performance neural interfaces, bridging complex cognitive models and pixel-perfect UI.
+            My work lives at the intersection of logical inference and creative frontend engineering.
           </p>
 
           <div className="pt-lg flex flex-col sm:flex-row gap-md justify-center items-center w-full max-w-[22rem] sm:max-w-[42rem] mx-auto">
@@ -195,7 +197,7 @@ export default function HomePage() {
             </h3>
           </div>
           <p className="text-on-surface-variant font-mono-code text-mono-code max-w-[28rem] opacity-70 hidden lg:block">
-            A multi-layered ecosystem optimized for high-performance AI integration.
+            A multi-layered stack built for high-performance AI integration.
           </p>
         </div>
 

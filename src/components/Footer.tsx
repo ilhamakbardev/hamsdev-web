@@ -1,9 +1,10 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCurrentYear } from '@/lib/useClientDate';
-import { footerData, type FooterLink } from '@/data/footer';
+import { footerData as seedFooterData, type FooterLink } from '@/data/footer';
 
 type FooterPage = 'home' | 'logs' | 'reports';
 
@@ -26,17 +27,17 @@ const LINK_STYLES: Record<FooterPage, { base: string; accent: string }> = {
   },
 };
 
-/** Shared links first, then the link unique to this page — in data order. */
-function linksFor(page: FooterPage): FooterLink[] {
+/** Shared links first, then the link unique to this page, in data order. */
+function linksFor(footerData: FooterLink[], page: FooterPage): FooterLink[] {
   return footerData.filter((link) => link.page === 'all' || link.page === page);
 }
 
-function FooterLinks({ page }: { page: FooterPage }) {
+function FooterLinks({ footerData, page }: { footerData: FooterLink[]; page: FooterPage }) {
   const styles = LINK_STYLES[page];
 
   return (
     <>
-      {linksFor(page).map((link) => {
+      {linksFor(footerData, page).map((link) => {
         const className = link.page === 'all' ? styles.base : styles.accent;
 
         // Route in-app paths through <Link>; leave anchors and external URLs as <a>.
@@ -64,6 +65,11 @@ function FooterLinks({ page }: { page: FooterPage }) {
 export default function Footer() {
   const pathname = usePathname();
   const year = useCurrentYear();
+  const [footerData, setFooterData] = useState<FooterLink[]>(seedFooterData);
+
+  useEffect(() => {
+    fetch('/api/data/footer').then((r) => r.json()).then(setFooterData).catch(() => {});
+  }, []);
 
   if (pathname?.startsWith('/admin') || pathname?.startsWith('/login')) {
     return null;
@@ -78,7 +84,7 @@ export default function Footer() {
             <p className="font-mono-code text-mono-code text-secondary-fixed-dim" suppressHydrationWarning>©{year} NEURAL_OS // BUILT_FOR_THE_NEXT_CORE</p>
           </div>
           <div className="flex flex-wrap md:justify-end gap-md items-center">
-            <FooterLinks page="logs" />
+            <FooterLinks footerData={footerData} page="logs" />
           </div>
         </>
       );
@@ -95,7 +101,7 @@ export default function Footer() {
             </p>
           </div>
           <div className="flex flex-wrap gap-md md:justify-end items-end">
-            <FooterLinks page="reports" />
+            <FooterLinks footerData={footerData} page="reports" />
             <div className="w-full mt-sm md:text-right">
               <span className="font-mono-code text-[10px] text-outline/50 uppercase" suppressHydrationWarning>©{year} NEURAL_OS // STABLE_CHANNEL</span>
             </div>
@@ -112,7 +118,7 @@ export default function Footer() {
           <p className="font-mono-code text-mono-code text-on-surface-variant/60 animate-pulse uppercase" suppressHydrationWarning>© {year}. EXECUTING AT RUNTIME.</p>
         </div>
         <div className="flex flex-wrap md:justify-end gap-md">
-          <FooterLinks page="home" />
+          <FooterLinks footerData={footerData} page="home" />
         </div>
       </>
     );

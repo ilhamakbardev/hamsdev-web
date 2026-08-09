@@ -1,7 +1,8 @@
 'use client';
 
-import { timelineData } from '@/data/timeline';
-import { vitalsData } from '@/data/vitals';
+import { useEffect, useState } from 'react';
+import { timelineData as seedTimelineData, type TimelineItem } from '@/data/timeline';
+import { vitalsData as seedVitalsData, type VitalItem } from '@/data/vitals';
 
 const themeConfig = {
   primary: {
@@ -22,6 +23,14 @@ const themeConfig = {
 };
 
 export default function LogsPage() {
+  const [timelineData, setTimelineData] = useState<TimelineItem[]>(seedTimelineData);
+  const [vitalsData, setVitalsData] = useState<VitalItem[]>(seedVitalsData);
+
+  useEffect(() => {
+    fetch('/api/data/timeline').then((r) => r.json()).then(setTimelineData).catch(() => {});
+    fetch('/api/data/vitals').then((r) => r.json()).then(setVitalsData).catch(() => {});
+  }, []);
+
   return (
     <main className="pt-32 pb-xl px-margin-mobile md:px-margin-desktop min-h-screen relative flex-grow">
       {/* Scanline Effect */}
@@ -34,7 +43,7 @@ export default function LogsPage() {
             Work_Experience_Log
           </h1>
           <p className="font-mono-code text-mono-code text-outline max-w-2xl mt-sm">
-            A structured chronological feed of high-fidelity professional milestones, system impact metrics, and technical stack convergence.
+            A chronological feed of professional milestones, system impact, and the tech stacks behind them.
           </p>
         </div>
         <div className="glass-pane px-md py-sm rounded-xl flex items-center gap-sm self-start md:self-auto">
