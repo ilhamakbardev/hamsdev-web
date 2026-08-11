@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { readData } from '@/lib/dataStore';
 import { portfolioData, type PortfolioProject } from '@/data/portfolio';
+import { type ReportItem } from '@/data/reports';
 
 export const dynamic = 'force-dynamic';
 
@@ -45,6 +46,10 @@ export default async function ProjectDetailPage({
   if (!project) {
     notFound();
   }
+
+  // A technical report may share this project's id → deep-link to it.
+  const reports = await readData('reports') as ReportItem[];
+  const report = reports.find((r) => r.id === project.id);
 
   const isPrimary = project.theme === 'primary';
   const themeAccentClass = isPrimary ? 'text-primary' : 'text-secondary';
@@ -168,6 +173,15 @@ export default async function ProjectDetailPage({
                 <span className="material-symbols-outlined text-base">code</span>
                 VIEW_SOURCE
               </a>
+            )}
+            {report && (
+              <Link
+                href={`/reports/${report.id}`}
+                className="inline-flex items-center justify-center gap-xs w-full sm:w-auto px-lg py-md text-center border border-white/10 text-on-surface font-headline-md text-body-base rounded-lg hover:bg-white/5 hover:scale-105 active:scale-95 transition-all font-bold cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-base">description</span>
+                READ_TECH_REPORT
+              </Link>
             )}
             <Link
               href="/#handshake"

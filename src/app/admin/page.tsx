@@ -176,6 +176,9 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
+  // Live source-of-truth status per data type: 'seed' | 'blob' | 'seed-newer' | 'legacy'.
+  const [seedStatus, setSeedStatus] = useState<Record<string, string> | null>(null);
+
   // Form State
   const [editingItem, setEditingItem] = useState<any | null>(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -257,11 +260,14 @@ export default function AdminDashboard() {
       });
   }, [router]);
 
-  // Fetch data whenever activeTab changes
-  useEffect(() => {
-    if (!authorized) return;
-    fetchData();
-  }, [activeTab, authorized]);
+  const fetchStatus = async () => {
+    try {
+      const res = await fetch('/api/admin/status');
+      if (res.ok) setSeedStatus(await res.json());
+    } catch {
+      /* keep last known status */
+    }
+  };
 
   const fetchData = async () => {
     setLoading(true);
@@ -278,6 +284,8 @@ export default function AdminDashboard() {
       setMessage({ text: 'Error connecting to the API', type: 'error' });
     } finally {
       setLoading(false);
+      // Refresh git-seed sync status alongside the loaded data.
+      fetchStatus();
     }
   };
 
@@ -287,6 +295,33 @@ export default function AdminDashboard() {
       router.push('/login');
     } catch (error) {
       console.error('Logout error', error);
+    }
+  };
+
+  // Fetch data whenever activeTab changes (also refreshes seed sync status).
+  useEffect(() => {
+    if (!authorized) return;
+    fetchData();
+  }, [activeTab, authorized]);
+
+  const handleResetToGitSeed = async () => {
+    if (!confirm(`Reset "${activeTab}" stored data and return to the git-tracked seed?`)) return;
+    setLoading(true);
+    setMessage(null);
+    try {
+      const res = await fetch(`/api/admin/${activeTab}`, { method: 'DELETE' });
+      if (res.ok) {
+        setMessage({ text: 'Data reset to git seed', type: 'success' });
+        await fetchData();
+        await fetchStatus();
+      } else {
+        const errorJson = await res.json();
+        setMessage({ text: errorJson.error || 'Failed to reset data', type: 'error' });
+      }
+    } catch (err) {
+      setMessage({ text: 'Error connecting to the API for reset', type: 'error' });
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -302,6 +337,7 @@ export default function AdminDashboard() {
       if (res.ok) {
         setMessage({ text: 'Data saved successfully to local files!', type: 'success' });
         setData(currentData);
+        fetchStatus();
         // Clear message after 3 seconds
         setTimeout(() => setMessage(null), 3000);
       } else {
@@ -563,6 +599,36 @@ export default function AdminDashboard() {
                 </span>
                 <span className="text-xs uppercase font-bold tracking-wider">{message.text}</span>
               </div>
+            </div>
+          )}
+
+          {seedStatus && !isEditing && (seedStatus[activeTab] === 'seed-newer' || seedStatus[activeTab] === 'legacy') && (
+            <div
+              className={`mb-6 p-4 rounded-lg border backdrop-blur-md flex flex-col md:flex-row md:items-center gap-3 justify-between ${
+                seedStatus[activeTab] === 'seed-newer'
+                  ? 'bg-amber-500/10 border-amber-500/30 text-amber-300'
+                  : 'bg-primary/5 border-primary/30 text-primary'
+              }`}
+            >
+              <div className="flex items-start gap-3 min-w-0">
+                <span className="material-symbols-outlined text-sm mt-0.5 shrink-0">sync_alt</span>
+                <div className="space-y-1">
+                  <p className="text-xs uppercase font-bold tracking-wider">
+                    {seedStatus[activeTab] === 'seed-newer' ? 'GIT_SEED_UPDATE_DETECTED' : 'LEGACY_STORED_DATA'}
+                  </p>
+                  <p className="text-[11px] opacity-80 leading-relaxed">
+                    {seedStatus[activeTab] === 'seed-newer'
+                      ? 'The git-tracked seed is newer than your stored overrides, so the app is serving the seed data. Saving now re-baselines it as the new stored version.'
+                      : 'The stored override predates git-version tracking and is currently being served. Reset to adopt the git seed, or open an item and save to re-baseline it.'}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={handleResetToGitSeed}
+                className="shrink-0 px-4 py-2 border border-current rounded text-[10px] font-bold uppercase tracking-wider hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
+              >
+                RESET_TO_GIT_SEED
+              </button>
             </div>
           )}
 

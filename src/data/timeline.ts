@@ -30,7 +30,7 @@ export const timelineData: TimelineItem[] = [
       "Fine-tune open-source LLMs (Llama 3, Mistral) on proprietary industry datasets to improve domain accuracy.",
       "Bridge Python-based neural inference backends with highly responsive and interactive Next.js dashboards."
     ],
-    "systemImpact": ""
+    "systemImpact": "Spearheaded enterprise RAG pipelines and LLM fine-tuning that raised answer accuracy on proprietary datasets; shipped neural inference backends paired with reactive Next.js dashboards used by internal business units."
   },
   {
     "id": "ai-engineer",
@@ -50,7 +50,7 @@ export const timelineData: TimelineItem[] = [
       "Optimize inference pipeline and backend services to meet throughput under bursty traffic.",
       "Build structured, scalable, and maintainable services for AI applications."
     ],
-    "systemImpact": "Initiate and implement centralized Raspberry Pi Device Management and connectivity for AI teams"
+    "systemImpact": "Initiated and implemented centralized Raspberry Pi Device Management and connectivity for the AI teams; optimized inference services to hold throughput under bursty traffic."
   },
   {
     "id": "frontend-engineer",
@@ -70,6 +70,25 @@ export const timelineData: TimelineItem[] = [
       "Implement state-management patterns using Zustand or Redux Toolkit to sync multiple high-frequency data feeds.",
       "Integrate APIs and optimize server-side or client-side query performance."
     ],
-    "systemImpact": ""
+    "systemImpact": "Delivered realtime dashboards syncing multiple high-frequency data feeds and shipped E2E-tested feature modules adopted by internal product teams."
+  },
+  {
+    "id": "frontend-bootstrap",
+    "role": "FRONTEND_BOOTSTRAP",
+    "company": "SELF-TAUGHT / FREELANCE",
+    "period": "2019 - 2023",
+    "description": "Origin node: self-taught frontend development, from first static pages to component-based interactive web apps and small client builds.",
+    "tags": [
+      "JavaScript",
+      "React",
+      "CSS"
+    ],
+    "theme": "primary",
+    "status": "[HISTORY]",
+    "coreObjectives": [
+      "Self-taught frontend foundation across HTML, CSS, and JavaScript before moving into modern React-based component architecture.",
+      "Shipped small client projects end-to-end — from layout and interaction to deployment — sharpening the full product loop."
+    ],
+    "systemImpact": "Bootstrapped the entire career trajectory: the skillset and product instincts that later scaled into professional frontend and AI engineering roles."
   }
 ];
