@@ -7,7 +7,7 @@ import { useTodayISO } from '@/lib/useClientDate';
 type DataType = 'capabilities' | 'portfolio' | 'reports' | 'timeline' | 'footer' | 'vitals';
 
 /** Tabs whose list order is meaningful, so rows can be dragged to reorder. */
-const REORDERABLE: DataType[] = ['timeline', 'footer', 'vitals'];
+const REORDERABLE: DataType[] = ['portfolio', 'timeline', 'footer', 'vitals'];
 
 /**
  * Ordered list editor for string-array fields in the form (features, skills,
@@ -1369,8 +1369,14 @@ export default function AdminDashboard() {
               <div className="flex justify-between items-center border-b border-outline-variant/10 pb-4">
                 <div>
                   <h2 className="text-xl font-bold uppercase tracking-wider">{activeTab} Manager</h2>
-                  <p className="text-xs text-on-surface-variant/60 uppercase mt-0.5">
+                  <p className="text-xs text-on-surface-variant/60 uppercase mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
                     Modifying {data.length} records in `src/data/{activeTab}.ts`
+                    {REORDERABLE.includes(activeTab) && (
+                      <span className="inline-flex items-center gap-1 text-primary/70 font-bold tracking-wider">
+                        <span className="material-symbols-outlined text-[12px]">drag_indicator</span>
+                        DRAG_ROWS_TO_REORDER
+                      </span>
+                    )}
                   </p>
                 </div>
                 <button
