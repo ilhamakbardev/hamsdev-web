@@ -137,5 +137,29 @@ export const portfolioData: PortfolioProject[] = [
       "Every component runs on-device: embeddings via transformers.js (WebGPU/WASM), PDF parsing via pdfjs-dist, and text generation via transformers.js pipelines, zero data leaves the browser.",
       "Chat-style interface with collapsible source citations: each assistant response shows which document chunks informed the answer, with expandable snippet previews."
     ]
+  },
+  {
+    "id": "invoice-sync",
+    "title": "Invoice Sync",
+    "description": "Snap or upload an invoice, have a free OpenRouter vision model read it, then append the extracted line items straight into your linked Google Spreadsheet.",
+    "longDescription": "Invoice Sync is the fastest bridge from paper to spreadsheet: capture an invoice with the device camera or a file picker, and a free-tier vision LLM served through OpenRouter reads the document and returns a typed JSON payload — vendor, dates, currency, line items, subtotal, tax, total. Every field is surfaced in an editable review table with low-confidence chips, so the AI proposes and the user disposes before a single row is written. The spreadsheet stays the source of truth: the user pastes a Google Sheets link, the app resolves spreadsheet id and tab gid, maps fields to columns, and appends rows with values.append — never overwriting existing data. The extraction model runs behind a verified fallback chain (Gemma 4 26B A4B free → Dots3 Note → Gemma 4 31B → Nemotron Nano VL) with exponential backoff and structured-output schema enforcement, so scans cost zero per use while staying resilient to free-tier rate limits. Fully responsive across phone, tablet, and desktop.",
+    "image": "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=1200&q=80",
+    "arch": "ARCH: VISION LLM → STRUCTURED JSON",
+    "core": "CORE: OPENROUTER + GOOGLE SHEETS API",
+    "tags": [
+      "Next.js 16",
+      "React 19",
+      "OpenRouter",
+      "Gemma 4 (free)",
+      "Google Sheets API",
+      "Vision LLM"
+    ],
+    "theme": "tertiary",
+    "features": [
+      "Zero-cost extraction: photos are analyzed by a free OpenRouter vision model behind a verified fallback chain (Gemma 4 26B A4B free → Dots3 Note → Gemma 4 31B → Nemotron Nano VL) with exponential backoff on 429s and structured-output schema enforcement.",
+      "Spreadsheet-first: paste a Google Sheets link, the app resolves spreadsheet id + tab gid, maps fields to your column headers, and appends rows via values.append with insertDataOption so existing data is never touched.",
+      "Trust through review: extraction lands in an editable line-item table with field-level low-confidence chips, live recomputed totals, and an explicit confirm step before anything is written.",
+      "Mobile-first capture: device camera capture, drag-and-drop upload, and client-side HEIC→JPEG downscaling to 1600 px — a fully responsive flow across phone, tablet, and desktop with a deep link back into the exact sheet tab."
+    ]
   }
 ];
